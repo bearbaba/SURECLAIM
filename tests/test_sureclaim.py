@@ -350,15 +350,18 @@ def test_ai_or_schema_error_undetermined(h, llm):
 def test_retry_after_undetermined(h):
     h.create_scaled(); h.claim()
     assert h.adjudicate(None, page=Exception("x")) == "UNDETERMINED"
-    assert h.adjudicate(verdict()) == "APPROVED"
+    with pytest.raises(sc.gl.vm.UserError):
+        h.adjudicate(verdict(), now=T0 + 101)  # cooldown
+    assert h.adjudicate(verdict(), now=T0 + 701) == "APPROVED"
 
 
 def test_judge_attempts_exhausted(h):
     h.create_scaled(); h.claim()
-    for _ in range(3):
-        assert h.adjudicate(None, page=Exception("x")) == "UNDETERMINED"
+    for i in range(3):
+        assert h.adjudicate(None, page=Exception("x"),
+                            now=T0 + 100 + i * 601) == "UNDETERMINED"
     with pytest.raises(sc.gl.vm.UserError):
-        h.adjudicate(verdict())
+        h.adjudicate(verdict(), now=T0 + 100 + 3 * 601)
     # still not denied, reservation still held
     assert h.get_claim()["status"] == "UNDETERMINED"
     assert h.policy()["reserved"] == 8000
@@ -452,7 +455,7 @@ def test_appeal_undetermined_not_consumed(h):
     assert h.policy()["reserved"] == 8000
     # retry same appeal judgement
     stub.queue_judgement(gl, PAGE2, verdict(True, 75))
-    h.as_user(ALICE, now=T0 + 300)
+    h.as_user(ALICE, now=T0 + 900)
     assert h.c.appeal("p1", "c1", "https://example.com/appeal",
                       "retry", PIN2, HASH2) == "APPROVED"
     assert h.credit(ALICE) == 5500
@@ -543,10 +546,10 @@ def test_full_lifecycle_residual_zero(h):
     h.claim(BOB, "c2", incident=INCIDENT_B, pin=PIN2, ev_hash=HASH2)
     h.adjudicate(verdict(True, 75))
     h.adjudicate(verdict(False, 0), page=PAGE2, claim_id="c2")
-    h.as_user(OWNER, now=T0 + 86400 * 30 + 1)
+    h.as_user(OWNER, now=T0 + 86400 * 30 + 1000)
     h.c.withdraw_pool_remainder("p1")
     for who in (ALICE, OWNER):
-        h.as_user(who, now=T0 + 86400 * 30 + 2)
+        h.as_user(who, now=T0 + 86400 * 30 + 1001)
         h.c.withdraw()
     s = json.loads(h.c.get_stats())
     assert s["residual_wei"] == 0
@@ -564,3 +567,19 @@ def test_protocol(h):
 ])
 def test_payout_helper(claimed, pct, ded, expected):
     assert sc._payout(claimed, pct, ded) == expected
+
+
+def test_remainder_blocked_during_appeal_window(h):
+    denied(h)
+    h.as_user(OWNER, now=T0 + 86400 * 30 + 1)
+    # denial was ~T0+100, appeal window 30d still open just after end
+    with pytest.raises(sc.gl.vm.UserError):
+        h.c.withdraw_pool_remainder("p1")
+    h.as_user(OWNER, now=T0 + 86400 * 30 + 1000)
+    assert h.c.withdraw_pool_remainder("p1") == 50000
+
+
+def test_appeal_window_closed(h):
+    denied(h)
+    with pytest.raises(sc.gl.vm.UserError):
+        appeal(h, verdict(), now=T0 + 86400 * 31)

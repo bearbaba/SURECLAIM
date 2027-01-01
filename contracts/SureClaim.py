@@ -48,6 +48,8 @@ MAX_POOL_WEI = 100 * 10 ** 18
 MIN_DURATION_SECS = 86400
 MAX_DURATION_SECS = 365 * 24 * 3600
 MAX_JUDGE_ATTEMPTS = 3
+RETRY_COOLDOWN_SECS = 600
+APPEAL_WINDOW_SECS = 30 * 24 * 3600
 PROVEN_TOLERANCE = 15
 NEAR_DUP_BP = 8500
 MAX_TEXT = 4000
@@ -468,6 +470,7 @@ class SureClaim(gl.Contract):
              "evidence_url": url, "pinned_quote": pin,
              "evidence_sha256": evidence_hash,
              "status": "FILED", "judge_attempts": 0,
+             "next_attempt_at": 0, "denied_at": 0,
              "appeal_attempts": 0, "appealed": False,
              "proven_percent": -1, "payout": 0, "rationale": "",
              "filed_at": now}
@@ -520,6 +523,8 @@ class SureClaim(gl.Contract):
         c["payout"] = payout
         c["rationale"] = result["reason"]
         c["status"] = "APPROVED" if payout > 0 else "DENIED"
+        if c["status"] == "DENIED" and not c.get("denied_at"):
+            c["denied_at"] = _now()
         self._credit(c["claimant"], payout)
         self._save_claim(c)
         self._save_policy(p)
@@ -533,11 +538,13 @@ class SureClaim(gl.Contract):
                  "claim not awaiting adjudication")
         _require(c["judge_attempts"] < MAX_JUDGE_ATTEMPTS,
                  "judge attempts exhausted")
-        _now()  # fail closed on missing datetime before judging
+        _require(_now() >= c.get("next_attempt_at", 0),
+                 "judge retry cooldown")
         result = self._run_judgement(p, c)
         if result["outcome"] != "JUDGED":
             c["status"] = "UNDETERMINED"
             c["judge_attempts"] += 1
+            c["next_attempt_at"] = _now() + RETRY_COOLDOWN_SECS
             c["rationale"] = ("Inconclusive (" + result["outcome"]
                               + ": " + result["detail"]
                               + "); not denied, retryable, "
@@ -556,6 +563,8 @@ class SureClaim(gl.Contract):
                  "only claimant can appeal")
         if c["status"] == "DENIED":
             _require(not c["appealed"], "appeal already used")
+            _require(_now() <= c.get("denied_at", 0)
+                     + APPEAL_WINDOW_SECS, "appeal window closed")
             url = _canonical_url(new_evidence_url)
             _require(url != c["evidence_url"],
                      "appeal needs new evidence")
@@ -583,10 +592,12 @@ class SureClaim(gl.Contract):
                  "only one appeal, only after conclusive denial")
         _require(c["appeal_attempts"] < MAX_JUDGE_ATTEMPTS,
                  "appeal judge attempts exhausted")
-        _now()
+        _require(_now() >= c.get("next_attempt_at", 0),
+                 "appeal judge retry cooldown")
         result = self._run_judgement(p, c)
         if result["outcome"] != "JUDGED":
             c["appeal_attempts"] += 1
+            c["next_attempt_at"] = _now() + RETRY_COOLDOWN_SECS
             c["rationale"] = ("Appeal inconclusive ("
                               + result["outcome"] + ": "
                               + result["detail"]
@@ -604,6 +615,11 @@ class SureClaim(gl.Contract):
             c = self._claim(policy_id, claim_id)
             _require(c["status"] not in LIVE_STATUSES,
                      "live claim reservation blocks remainder")
+            _require(not (c["status"] == "DENIED"
+                          and not c["appealed"]
+                          and _now() <= c.get("denied_at", 0)
+                          + APPEAL_WINDOW_SECS),
+                     "appeal window blocks remainder")
         amount = p["pool"] - p["reserved"]
         _require(amount > 0, "nothing unreserved")
         p["pool"] = p["reserved"]

@@ -28,7 +28,7 @@ Pool 50,000, deductible 500, cap 10,000. Claim 8,000, evidence proves 75% → pr
 ## Repository
 
 - `contracts/SureClaim.py` — the Intelligent Contract (protocol `sureclaim-v2`).
-- `tests/test_sureclaim.py` + `tests/stub_genlayer.py` — 89 contract tests incl. adversarial consensus, reservation blocking and accounting.
+- `tests/test_sureclaim.py` + `tests/stub_genlayer.py` — 91 contract tests incl. adversarial consensus, reservation blocking and accounting.
 - `docs/` — demo evidence pages. `artifacts/evidence-v2.json` — Studionet deploy + demo evidence.
 
 Testnet-oriented reference implementation; no real funds required or used.
