@@ -1,6 +1,6 @@
 # v0.2.16
 # { "Depends": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6" }
-"""SURECLAIM v3.7 - warranty/insurance claim adjudication.
+"""SURECLAIM v3.8 - warranty/insurance claim adjudication.
 
 The sponsor funds a coverage pool and publishes immutable policy terms
 (covered perils, exclusions, deductible, per-claim cap). Identity is
@@ -10,7 +10,9 @@ asset_id, serial_number, unit and integer repair_total, exact-matched
 against the locked claim and policy unit. A single wrong value is a
 conclusive denial with zero payout however the model would judge; a
 missing, duplicate or malformed field is UNDETERMINED with the
-reservation held (v3.7 closed structured-block parser). Consensus LLM judgement then decides only the
+reservation held (v3.8 closed structured-block parser: no
+expression after a valid unit, no joined/symbol/colon currency
+contradiction outside the block). Consensus LLM judgement then decides only the
 judgement questions - is the peril covered, does an exclusion apply,
 is the evidence sufficient, is the cost reasonable - under a verdict
 schema with no identity or unit fields for the model to assert.
@@ -51,7 +53,7 @@ import json
 import re
 from datetime import datetime, timezone
 
-PROTOCOL = "sureclaim-v3.7"
+PROTOCOL = "sureclaim-v3.8"
 MIN_POOL_WEI = 10000
 MAX_POOL_WEI = 100 * 10 ** 18
 MIN_DURATION_SECS = 86400
@@ -294,8 +296,85 @@ def _is_amount_token(token: str) -> bool:
     return re.fullmatch(r"[0-9][0-9,.]*", token) is not None
 
 
+_CURRENCY_SYMBOL_UNIT = {
+    "$": "USD", "\u20ac": "EUR", "\u00a3": "GBP",
+    "\u00a5": "JPY", "\u20a9": "KRW", "\u20b9": "INR",
+    "\u20ab": "VND", "\u20bd": "RUB", "\u0e3f": "THB"}
+_CURRENCY_WORD_UNIT = {
+    "dollar": "USD", "dollars": "USD", "euro": "EUR",
+    "euros": "EUR", "pound": "GBP", "pounds": "GBP",
+    "yen": "JPY", "dong": "VND", "credit": "CREDITS",
+    "credits": "CREDITS", "wei": "WEI", "gen": "GEN",
+    "eth": "ETH", "btc": "BTC", "usdt": "USDT",
+    "usdc": "USDC"}
+_CURRENCY_ALT = (
+    "USD|EUR|GBP|VND|JPY|CNY|KRW|AUD|CAD|CHF|SGD|THB|MYR|"
+    "IDR|PHP|INR|HKD|TWD|NZD|SEK|NOK|DKK|PLN|TRY|AED|SAR|"
+    "QAR|KWD|ZAR|BRL|MXN|RUB|UAH|CREDITS|WEI|GEN|ETH|BTC|"
+    "USDT|USDC|dollars?|euros?|pounds?|yen|dong|credits?|wei")
+
+
+def _code_unit(code: str) -> str:
+    return _CURRENCY_WORD_UNIT.get(code.casefold(),
+                                   code.upper())
+
+
+def _financial_conflict(excerpt: str, unit: str,
+                        total: str) -> str:
+    """v3.8: ambiguous financial data anywhere in the document.
+
+    Catches what token-adjacency missed: an expression after a
+    valid unit (8000 WEI / 2, 8000 divided by 2, Final amount
+    8000 / 2) and conflicting currency written joined, with a
+    symbol, or after a colon (8000USD, $8000, USD:8000).
+    Returns a detail string, or "" when clean. Itemised bare
+    numbers with no currency/expression stay clean."""
+    # Currency symbols never equal a code unit unless mapped.
+    for symbol, mapped in _CURRENCY_SYMBOL_UNIT.items():
+        if symbol in excerpt and mapped != unit:
+            return "conflicting currency symbol: " + symbol
+    # Amount + currency code, joined/spaced/punctuated.
+    for m in re.finditer(
+            r"(?i)(\d[\d,.]*)[\s:;,(\[\"']*("
+            + _CURRENCY_ALT + r")\b", excerpt):
+        if _code_unit(m.group(2)) != unit:
+            return "conflicting amount unit: " + m.group(2)
+    # Currency code + amount, joined/colon/spaced.
+    for m in re.finditer(
+            r"(?i)\b(" + _CURRENCY_ALT
+            + r")[)\]\"'\s:#]*(\d[\d,.]*)",
+            excerpt):
+        if _code_unit(m.group(1)) != unit:
+            return "conflicting amount unit: " + m.group(1)
+    # Arithmetic expression, spaced operators anywhere.
+    if re.search(r"\b\d[\d,.]*\s+[/+*\u00d7\u00f7-]\s+\d",
+                 excerpt):
+        return "arithmetic expression in evidence"
+    # Expression attached to the verified total / its unit.
+    if re.search(r"\b" + re.escape(total) + r"(?:\s+"
+                 + re.escape(unit) + r")?\s*[/+*\u00d7\u00f7-]"
+                 r"\s*\d", excerpt):
+        return "expression after repair_total"
+    if re.search(r"\b" + re.escape(total) + r"\s+"
+                 + re.escape(unit) + r"/[A-Za-z]", excerpt):
+        return "rate expression after repair_total"
+    # Word operators / rates after any amount.
+    if re.search(
+            r"(?i)\b\d[\d,.]*(?:\s+[A-Z][A-Z0-9_]{1,15})?\s+"
+            r"(?:divided by|multiplied by|plus|minus|times)\s+"
+            r"(?:\d|one|two|three|four|five|six|seven|eight|"
+            r"nine|ten)\b", excerpt):
+        return "word expression in evidence"
+    if re.search(
+            r"(?i)\b\d[\d,.]*(?:\s+[A-Z][A-Z0-9_]{1,15})?\s+"
+            r"per\s+(?:month|year|day|week|hour|annum)\b",
+            excerpt):
+        return "rate expression in evidence"
+    return ""
+
+
 def _structured_document(excerpt: str, locked: dict) -> tuple:
-    """Strictly parse the one closed structured block (v3.7).
+    """Strictly parse the one closed structured block (v3.8).
 
     Returns (fields, inconclusive_detail, mismatched_fields).
 
@@ -352,7 +431,7 @@ def _structured_document(excerpt: str, locked: dict) -> tuple:
         total = total[:-1]
     if re.fullmatch(r"0|[1-9][0-9]{0,29}", total) is None:
         return {}, "invalid structured field: repair_total", []
-    # v3.7 closed block: after repair_total the only allowed
+    # v3.8 closed block: after repair_total the only allowed
     # continuations are end of document, the exact unit token
     # (optionally sentence-final), or an ordinary prose word.
     # Any punctuation/expression/currency attached to or
@@ -365,17 +444,11 @@ def _structured_document(excerpt: str, locked: dict) -> tuple:
                 is None
                 or _currency_conflict(trailing, unit)):
             return {}, ("unclosed structured block: " + trailing), []
-    # No conflicting amount+currency data anywhere else in the
-    # document, inside or outside the block, in either order.
-    tokens = excerpt.split(" ")
-    for i, token in enumerate(tokens):
-        nxt = tokens[i + 1] if i + 1 < len(tokens) else ""
-        if _is_amount_token(token) and nxt and \
-                _currency_conflict(nxt, unit):
-            return {}, ("conflicting amount unit: " + nxt), []
-        if _currency_conflict(token, unit) and nxt and \
-                _is_amount_token(nxt):
-            return {}, ("conflicting amount unit: " + token), []
+    # No conflicting/ambiguous financial data anywhere else in
+    # the document, inside or outside the block (v3.8).
+    conflict = _financial_conflict(excerpt, unit, total)
+    if conflict:
+        return {}, conflict, []
     fields["repair_total"] = int(total)
     mismatched = [f for f in ("event_id", "asset_id",
                               "serial_number", "unit")
