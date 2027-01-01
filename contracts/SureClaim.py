@@ -314,8 +314,13 @@ def _judge_nondet(terms, exclusions, incident, claimed, deductible,
                "same_event": _flag("same_event", "sameEvent"),
                "same_asset": _flag("same_asset", "sameAsset"),
                "proven_percent": _int(raw["proven_percent"]),
-               "proven_amount": _int(raw["proven_amount"]),
-               "unit": str(raw["unit"]),
+               # Derive amount from percent if model omits it;
+               # ratio invariant holds either way.
+               "proven_amount": _int(raw.get(
+                   "proven_amount",
+                   claimed * _int(raw["proven_percent"]) // 100)),
+               "unit": str(raw.get("unit")
+                           or locked.get("unit", "")),
                "reason": str(raw.get("reason") or "judged")}
         # Single locked unit: any other unit is inconclusive,
         # never a conversion and never a denial.
