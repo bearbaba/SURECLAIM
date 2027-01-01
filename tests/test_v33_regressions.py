@@ -32,10 +32,10 @@ def appeal(h, llm, page=PAGE2, now=T0 + 200):
 def structured_page(event="evt-c1", asset="asset-c1",
                     serial="SN-c1", unit="WEI", total="8000"):
     text = ("Repair invoice technician confirms accidental "
-            "screen damage. event_id " + event + " asset_id "
-            + asset + " serial_number " + serial + " unit "
-            + unit + " repair_total " + total + " " + unit
-            + " screen replaced and tested.")
+            "screen damage. SURECLAIM_BEGIN event_id " + event
+            + " asset_id " + asset + " serial_number " + serial
+            + " unit " + unit + " repair_total " + total
+            + " SURECLAIM_END screen replaced and tested.")
     body = ("<html><body>" + text + "</body></html>").encode()
     pin = " ".join(text.split()[:5])
     ev_hash = sc._evidence_sha256(sc._visible_excerpt(body.decode()))
