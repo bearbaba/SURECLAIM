@@ -1,0 +1,93 @@
+{
+  "txs": [
+    {
+      "label": "create_policy",
+      "tx": "0x3efe3ff46e76be5d89a77913001e96b800915584256692ca0c4c22994d230fd4",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "file_claim",
+      "tx": "0xbaf217c2e2aa12107dee57416e6967c321abc568f5ae3ccd6fe8cc797ef4d159",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "adjudicate",
+      "tx": "0x42b38a11b2cecb838a27bb423d23c7fe3498247ceddbe28d9b54a3680407a17a",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "withdraw_claimant",
+      "tx": "0x0bc9664180844a6d317e1dd887a30caf802f0029b595e90feac69c19bda79166",
+      "exec": "FINISHED_WITH_RETURN"
+    }
+  ],
+  "protocol": "sureclaim-v3.1",
+  "chain": "studionet",
+  "chain_id": 61999,
+  "wallet": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0",
+  "tests": "109 passed",
+  "source_sha256": "d82f32d36309fb461f5d836dec61a66fca2bc0d125c9bf1a3668b2dce6d06274",
+  "source_bytes": 32438,
+  "contract": "0xfFC3bFDd89F63d0a1203fe658E098F1e607f7a1a",
+  "deploy_tx": "0xb90a0b65d4ed8afc8743ab7a23a07d95df2c6bbbdb53a82f92e51f055f3b6057",
+  "explorer": "https://explorer-studio.genlayer.com/address/0xfFC3bFDd89F63d0a1203fe658E098F1e607f7a1a",
+  "claim": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 0,
+    "appealed": false,
+    "claim_id": "c1",
+    "claimant": "0xfc9ed9c21195177759ff17cf8b89e16c8599401b",
+    "claimed_amount": 80000000000000000,
+    "denied_at": 0,
+    "evidence_history": [
+      {
+        "sha256": "bffc1551edb862b639b2d0219e1b35abc0c2b989cc4062893be6e9efa4fd771b",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/evidence-claim.html"
+      }
+    ],
+    "evidence_sha256": "bffc1551edb862b639b2d0219e1b35abc0c2b989cc4062893be6e9efa4fd771b",
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/evidence-claim.html",
+    "filed_at": 1798777058,
+    "hard_deadline": 1803961008,
+    "incident": "Laptop fell from desk on Monday, screen cracked across the panel, repair shop invoice attached for review.",
+    "incident_sha256": "647bb4f969c9de89f6cca163356ae9b5eaac14cdabf9eaf56c9d722826fb1510",
+    "judge_attempts": 0,
+    "next_attempt_at": 0,
+    "payout": 75000000000000000,
+    "pinned_quote": "Repair invoice: screen replacement total",
+    "policy_id": "demo-v31",
+    "proven_percent": 100,
+    "rationale": "Accidental screen breakage from a fall is covered under the policy terms and does not fall under any exclusion. The itemized repair invoice fully documents parts and labor matching the claimed repair cost.",
+    "status": "APPROVED"
+  },
+  "policy": {
+    "appeal_earmarked": 0,
+    "claim_ids": [
+      "c1"
+    ],
+    "created_at": 1798777008,
+    "deductible": 5000000000000000,
+    "ends_at": 1801369008,
+    "exclusions": "Excludes theft, intentional damage, cosmetic scratches.",
+    "owner": "0x5ca25dee4373049bc99767ea64644fc97a2b9cf0",
+    "per_claim_cap": 100000000000000000,
+    "policy_id": "demo-v31",
+    "pool": 425000000000000000,
+    "reserved": 0,
+    "terms": "Covers accidental damage to insured laptops including screen breakage, liquid spills and motherboard failure during normal use, with repair invoices as evidence.",
+    "terms_sha256": "580579eaca35b11968ac72010db7075a7a6ae2e3ea97c3632189e926a4c0fa32",
+    "title": "Laptop cover"
+  },
+  "stats": {
+    "claims_created": 1,
+    "conserved": true,
+    "policies_created": 1,
+    "protocol": "sureclaim-v3.1",
+    "residual_wei": 0,
+    "total_credits_wei": 0,
+    "total_deposited_wei": 500000000000000000,
+    "total_held_wei": 425000000000000000,
+    "total_withdrawn_wei": 75000000000000000
+  },
+  "residual_wei": 0
+}
