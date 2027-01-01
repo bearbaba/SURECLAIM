@@ -1,6 +1,6 @@
 # v0.2.16
 # { "Depends": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6" }
-"""SURECLAIM v3.5 - warranty/insurance claim adjudication.
+"""SURECLAIM v3.6 - warranty/insurance claim adjudication.
 
 The sponsor funds a coverage pool and publishes immutable policy terms
 (covered perils, exclusions, deductible, per-claim cap). Identity is
@@ -9,8 +9,8 @@ any LLM call: the document must carry structured fields event_id,
 asset_id, serial_number, unit and integer repair_total, exact-matched
 against the locked claim and policy unit. A single wrong value is a
 conclusive denial with zero payout however the model would judge; a
-missing field or multiple conflicting values is UNDETERMINED with the
-reservation held. Consensus LLM judgement then decides only the
+missing, duplicate or malformed field is UNDETERMINED with the
+reservation held (v3.6 strict single-block parser). Consensus LLM judgement then decides only the
 judgement questions - is the peril covered, does an exclusion apply,
 is the evidence sufficient, is the cost reasonable - under a verdict
 schema with no identity or unit fields for the model to assert.
@@ -51,7 +51,7 @@ import json
 import re
 from datetime import datetime, timezone
 
-PROTOCOL = "sureclaim-v3.5"
+PROTOCOL = "sureclaim-v3.6"
 MIN_POOL_WEI = 10000
 MAX_POOL_WEI = 100 * 10 ** 18
 MIN_DURATION_SECS = 86400
@@ -210,11 +210,26 @@ def _fetch(url: str) -> tuple:
     body = getattr(response, "body", None)
     if body is None:
         return "", "EMPTY_BODY"
-    text = body if isinstance(body, str) else bytes(
-        body)[:MAX_BODY_BYTES].decode("utf-8", "ignore")
-    excerpt = _visible_excerpt(text)
+    # Scope commitment (v3.6): never judge a silently truncated
+    # document. A contradiction past the excerpt bound must not
+    # be invisible, so an over-long body or visible text is
+    # inconclusive (UNDETERMINED), not a partial read.
+    if isinstance(body, (bytes, bytearray)):
+        if len(body) > MAX_BODY_BYTES:
+            return "", "BODY_TOO_LARGE"
+        text = bytes(body).decode("utf-8", "ignore")
+    else:
+        text = str(body)
+        if len(text.encode("utf-8", "ignore")) > MAX_BODY_BYTES:
+            return "", "BODY_TOO_LARGE"
+    no_script = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>",
+                       " ", text)
+    plain = html.unescape(re.sub(r"(?s)<[^>]+>", " ", no_script))
+    excerpt = re.sub(r"\s+", " ", plain).strip()
     if not excerpt:
         return "", "EMPTY_BODY"
+    if len(excerpt) > MAX_FETCH_CHARS:
+        return "", "EXCERPT_TOO_LONG"
     return excerpt, ""
 
 
@@ -250,52 +265,80 @@ def _validate_locked(value: str, what: str) -> str:
     return text
 
 
+# Currency codes that, trailing repair_total, count as an amount
+# unit even when not in canonical uppercase form.
+_AMOUNT_UNIT_CODES = frozenset(
+    "USD EUR GBP VND JPY CNY KRW AUD CAD CHF SGD THB MYR IDR PHP "
+    "INR HKD TWD NZD SEK NOK DKK PLN TRY AED SAR QAR KWD ZAR BRL "
+    "MXN RUB UAH".split())
+
+
 def _structured_document(excerpt: str, locked: dict) -> tuple:
-    """Parse the structured identity fields from the evidence
-    document and exact-match them against the locked claim.
+    """Strictly parse the one structured identity block (v3.6).
 
     Returns (fields, inconclusive_detail, mismatched_fields).
-    Exactly one of the three is meaningful: fields (all five
-    values, repair_total as int) when every field is present
-    with a single value; inconclusive_detail when a field is
-    missing, malformed or carries multiple conflicting values
-    (UNDETERMINED, reservation held); mismatched_fields when
-    single values conclusively differ from the locked identity
-    or policy unit (DENIED, zero payout). Values are exact:
-    SN-c1 never matches inside SN-c10, and no value is inferred
-    from prose, substrings or the model."""
-    fields = {}
+
+    Exactly one block, exactly once: each field name must occur
+    exactly once in the whole document - a duplicate key rejects
+    even when identical or malformed (unit: "USD" after a valid
+    unit is a contradiction, never ignored). The five fields must
+    be contiguous in canonical order
+
+        event_id <v> asset_id <v> serial_number <v> unit <U>
+        repair_total <integer>[ <U>]
+
+    with exact types and maximal tokens: no partial reads
+    (8000,00 / 8000/2 / SN-c1/9 are not 800 / 8000 / SN-c1), no
+    string-to-number coercion ("8000" is not an integer), no
+    alternate separators (unit: WEI, unit=WEI), unit canonical
+    uppercase only, repair_total a plain non-negative integer
+    with no sign, decimal, separator or leading zero. A unit
+    token trailing repair_total must equal the unit field.
+    Anything ambiguous is inconclusive (UNDETERMINED, reservation
+    held, zero payout); a single well-formed block whose values
+    differ from the locked identity is a conclusive mismatch
+    (DENIED). No value is inferred from prose or the model."""
     for field in STRUCTURED_FIELDS:
-        pattern = (r"(?<![A-Za-z0-9_])" + field
-                   + r"(?![A-Za-z0-9_])\s*[:=]?\s*"
-                   + r"([A-Za-z0-9_.\-]+)")
-        if field == "repair_total":
-            # 8,000 must not be silently read as 8.
-            pattern += r"(?!,)"
-        raw_values = re.findall(pattern, excerpt, re.IGNORECASE)
-        if not raw_values:
+        occurrences = re.findall(
+            r"(?<![A-Za-z0-9_])" + field + r"(?![A-Za-z0-9_])",
+            excerpt, re.IGNORECASE)
+        if not occurrences:
             return {}, "missing structured field: " + field, []
-        values = set()
-        for raw in raw_values:
-            value = raw.rstrip(".")
-            if not value or value.casefold() in STRUCTURED_FIELDS:
-                return {}, "invalid structured field: " + field, []
-            if field == "unit":
-                value = value.upper()
-                if re.fullmatch(r"[A-Z][A-Z0-9_]{1,15}",
-                                value) is None:
-                    return {}, ("invalid structured field: "
-                                + field), []
-            elif field == "repair_total":
-                if not value.isdigit() or len(value) > 30:
-                    return {}, ("invalid structured field: "
-                                + field), []
-                value = value.lstrip("0") or "0"
-            values.add(value)
-        if len(values) > 1:
-            return {}, "conflicting structured field: " + field, []
-        fields[field] = values.pop()
-    fields["repair_total"] = int(fields["repair_total"])
+        if len(occurrences) > 1:
+            return {}, "duplicate structured field: " + field, []
+    match = re.search(
+        r"(?<![A-Za-z0-9_])event_id (\S+) asset_id (\S+) "
+        r"serial_number (\S+) unit (\S+) repair_total (\S+)"
+        r"(?: (\S+))?",
+        excerpt)
+    if match is None:
+        return {}, "malformed structured block", []
+    (event_id, asset_id, serial_number, unit,
+     total, trailing) = match.groups()
+    fields = {"event_id": event_id, "asset_id": asset_id,
+              "serial_number": serial_number, "unit": unit}
+    for field in ("event_id", "asset_id", "serial_number"):
+        value = fields[field]
+        if (not 3 <= len(value) <= 96
+                or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.\-]*",
+                                value) is None
+                or value.endswith(".")
+                or value.casefold() in STRUCTURED_FIELDS):
+            return {}, "invalid structured field: " + field, []
+    if re.fullmatch(r"[A-Z][A-Z0-9_]{1,15}", unit) is None:
+        return {}, "invalid structured field: unit", []
+    if total.endswith("."):
+        total = total[:-1]
+    if re.fullmatch(r"0|[1-9][0-9]{0,29}", total) is None:
+        return {}, "invalid structured field: repair_total", []
+    if trailing:
+        token = trailing[:-1] if trailing.endswith(".") else trailing
+        unit_like = (
+            re.fullmatch(r"[A-Z][A-Z0-9_]{1,15}", token) is not None
+            or token.upper() in _AMOUNT_UNIT_CODES)
+        if unit_like and token.upper() != unit:
+            return {}, ("conflicting amount unit: " + token), []
+    fields["repair_total"] = int(total)
     mismatched = [f for f in ("event_id", "asset_id",
                               "serial_number", "unit")
                   if fields[f] != locked.get(f, "")]

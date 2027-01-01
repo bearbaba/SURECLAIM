@@ -112,9 +112,12 @@ def test_conflicting_structured_values_undetermined(h, extra):
 
 
 def test_duplicate_same_value_not_conflicting(h):
+    # v3.6 strict parser supersedes this v3.5 expectation:
+    # duplicate keys reject even when identical (a malformed
+    # second copy was previously ignored entirely).
     out = run(h, ai_true(), doc(extra="event_id evt-c1 unit WEI"))
-    assert out == "APPROVED"
-    assert h.credit(ALICE) == 7500
+    assert out == "UNDETERMINED"
+    assert h.credit(ALICE) == 0
 
 
 def test_decimal_repair_total_undetermined(h):
