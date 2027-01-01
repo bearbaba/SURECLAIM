@@ -41,7 +41,7 @@ Pool 50,000, deductible 500, cap 10,000. Claim 8,000 with a verified `repair_tot
 ## Repository
 
 - `contracts/SureClaim.py` — the Intelligent Contract (protocol `sureclaim-v3.9`).
-- `tests/` — 321 contract tests incl. adversarial consensus, structured-identity regressions (`tests/test_v35_regressions.py`) and strict-parser regressions (`tests/test_v36_regressions.py`) and closed-block regressions (`tests/test_v37_regressions.py`) and expression/joined-currency regressions (`tests/test_v38_regressions.py`: 34 failed / 4 passed on v3.7 code), reservation blocking and accounting. Run with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests -q` (the genlayer-test plugin clears `artifacts/`).
+- `tests/` — 322 contract tests incl. adversarial consensus, structured-identity regressions (`tests/test_v35_regressions.py`) and strict-parser regressions (`tests/test_v36_regressions.py`) and closed-block regressions (`tests/test_v37_regressions.py`) and expression/joined-currency regressions (`tests/test_v38_regressions.py`: 34 failed / 4 passed on v3.7 code), reservation blocking and accounting. Run with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests -q` (the genlayer-test plugin clears `artifacts/`).
 - `docs/` — demo evidence pages. `artifacts/evidence-v39.json` — Studionet deploy + demo evidence (correct vs expression-after-unit vs joined-USD vs wrong-event/appeal on one policy, finality, residual 0).
 
 Testnet-oriented reference implementation; no real funds required or used.
