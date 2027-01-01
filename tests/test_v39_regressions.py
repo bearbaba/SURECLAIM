@@ -101,3 +101,10 @@ def test_v39_appeal_undetermined(h, unit, kind):
 def test_v39_correct_still_approved(h, unit):
     assert run(h, doc(unit=unit), unit=unit) == "APPROVED"
     assert h.credit(ALICE) == 7500
+
+
+def test_version_token_prose_still_approved(h):
+    # "v39" is a version token, not a joined amount.
+    text = doc(extra="Report v39 attached for review.")
+    assert run(h, ai_true(), text) == "APPROVED"
+    assert h.credit(ALICE) == 7500
