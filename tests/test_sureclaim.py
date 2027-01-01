@@ -33,7 +33,7 @@ EXCLUSIONS = "Excludes theft, intentional damage, cosmetic scratches."
 # v3.5: evidence documents carry the structured identity fields
 # for the default c1 claim (evt-c1 / asset-c1 / SN-c1 / WEI).
 PAGE = (b"<html><body>Repair invoice: screen replacement total "
-        b"8000 credits paid. event_id evt-c1 asset_id asset-c1 "
+        b"8000 WEI paid. event_id evt-c1 asset_id asset-c1 "
         b"serial_number SN-c1 unit WEI repair_total 8000 WEI."
         b"</body></html>")
 PAGE2 = (b"<html><body>Second report: technician confirms "
@@ -578,7 +578,7 @@ def test_full_lifecycle_residual_zero(h):
 
 
 def test_protocol(h):
-    assert h.c.get_protocol_version() == "sureclaim-v3.6"
+    assert h.c.get_protocol_version() == "sureclaim-v3.7"
 
 
 @pytest.mark.parametrize("claimed,pct,ded,expected", [

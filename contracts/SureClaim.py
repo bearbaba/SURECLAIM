@@ -1,6 +1,6 @@
 # v0.2.16
 # { "Depends": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6" }
-"""SURECLAIM v3.6 - warranty/insurance claim adjudication.
+"""SURECLAIM v3.7 - warranty/insurance claim adjudication.
 
 The sponsor funds a coverage pool and publishes immutable policy terms
 (covered perils, exclusions, deductible, per-claim cap). Identity is
@@ -10,7 +10,7 @@ asset_id, serial_number, unit and integer repair_total, exact-matched
 against the locked claim and policy unit. A single wrong value is a
 conclusive denial with zero payout however the model would judge; a
 missing, duplicate or malformed field is UNDETERMINED with the
-reservation held (v3.6 strict single-block parser). Consensus LLM judgement then decides only the
+reservation held (v3.7 closed structured-block parser). Consensus LLM judgement then decides only the
 judgement questions - is the peril covered, does an exclusion apply,
 is the evidence sufficient, is the cost reasonable - under a verdict
 schema with no identity or unit fields for the model to assert.
@@ -51,7 +51,7 @@ import json
 import re
 from datetime import datetime, timezone
 
-PROTOCOL = "sureclaim-v3.6"
+PROTOCOL = "sureclaim-v3.7"
 MIN_POOL_WEI = 10000
 MAX_POOL_WEI = 100 * 10 ** 18
 MIN_DURATION_SECS = 86400
@@ -273,8 +273,29 @@ _AMOUNT_UNIT_CODES = frozenset(
     "MXN RUB UAH".split())
 
 
+_CURRENCY_WORDS = frozenset(
+    "dollars dollar euros euro pounds pound yen dong credits "
+    "credit wei gen eth btc usdt usdc".split())
+
+
+def _currency_conflict(token: str, unit: str) -> bool:
+    """True if token carries a currency/unit other than `unit`,
+    however punctuated: USD, / USD; / (USD) / USD/month / USD: /
+    quoted USD / USD! all conflict with a WEI/CREDITS policy."""
+    for seq in re.findall(r"[A-Za-z]+", token):
+        if seq.upper() in _AMOUNT_UNIT_CODES \
+                or seq.casefold() in _CURRENCY_WORDS:
+            if seq.upper() != unit:
+                return True
+    return False
+
+
+def _is_amount_token(token: str) -> bool:
+    return re.fullmatch(r"[0-9][0-9,.]*", token) is not None
+
+
 def _structured_document(excerpt: str, locked: dict) -> tuple:
-    """Strictly parse the one structured identity block (v3.6).
+    """Strictly parse the one closed structured block (v3.7).
 
     Returns (fields, inconclusive_detail, mismatched_fields).
 
@@ -331,12 +352,29 @@ def _structured_document(excerpt: str, locked: dict) -> tuple:
         total = total[:-1]
     if re.fullmatch(r"0|[1-9][0-9]{0,29}", total) is None:
         return {}, "invalid structured field: repair_total", []
+    # v3.7 closed block: after repair_total the only allowed
+    # continuations are end of document, the exact unit token
+    # (optionally sentence-final), or an ordinary prose word.
+    # Any punctuation/expression/currency attached to or
+    # following the amount (8000 USD, / USD; / (USD) /
+    # USD/month / USD: / quoted USD / USD! / 8000 / 2) is
+    # ambiguous financial data, never a partial read.
     if trailing:
-        token = trailing[:-1] if trailing.endswith(".") else trailing
-        unit_like = (
-            re.fullmatch(r"[A-Z][A-Z0-9_]{1,15}", token) is not None
-            or token.upper() in _AMOUNT_UNIT_CODES)
-        if unit_like and token.upper() != unit:
+        if trailing not in (unit, unit + ".") and (
+                re.fullmatch(r"[A-Za-z][A-Za-z'\-]*\.?", trailing)
+                is None
+                or _currency_conflict(trailing, unit)):
+            return {}, ("unclosed structured block: " + trailing), []
+    # No conflicting amount+currency data anywhere else in the
+    # document, inside or outside the block, in either order.
+    tokens = excerpt.split(" ")
+    for i, token in enumerate(tokens):
+        nxt = tokens[i + 1] if i + 1 < len(tokens) else ""
+        if _is_amount_token(token) and nxt and \
+                _currency_conflict(nxt, unit):
+            return {}, ("conflicting amount unit: " + nxt), []
+        if _currency_conflict(token, unit) and nxt and \
+                _is_amount_token(nxt):
             return {}, ("conflicting amount unit: " + token), []
     fields["repair_total"] = int(total)
     mismatched = [f for f in ("event_id", "asset_id",
