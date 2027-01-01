@@ -1,0 +1,20 @@
+# SURECLAIM security notes
+
+## Trust model
+- Claimants trust validator consensus on coverage/proven share within stated tolerance; terms, deductible, cap and reservation are deterministic and immutable.
+- Sponsor trusts that payouts never exceed reservations and duplicate events cannot drain the pool twice.
+- Deployer has no special powers: no owner override of claims, no sweep.
+
+## P0 fixes in v2 (vs v1)
+1. **Validator content check** — v1 only range-checked the leader verdict. v2 validators re-fetch + re-judge and must agree on covered, proven share ±15, and the same side of the payout threshold.
+2. **Reserved pool protection** — v1 let the sponsor withdraw `pool - reserved` where FILED claims reserved nothing. v2 reserves the clamped claim amount at filing; remainder withdrawal is blocked while any claim is live and never touches reservations.
+3. **Claimed amount in prompt** — v1 judged proven share without telling the model the amount/deductible/cap. v2 includes all three plus the payout formula.
+4. **Anti-duplicate event/evidence** — canonical URL, evidence content hash, incident hash and near-duplicate incident text are single-use per policy across claimants (v1 only blocked same claimant + same URL string).
+5. **UNDETERMINED retry** — fetch/AI/JSON failures no longer deny safely; they hold the reservation, keep the appeal, and retry within a bounded budget.
+6. **`_now` fail-closed** — missing/invalid datetime reverts instead of returning 0.
+
+## Residual risks (stated plainly)
+- Evidence authenticity (a real-looking invoice for a fake incident) is judged, not proven; hash-locking stops page swaps, not fabricated documents.
+- LLM variance beyond tolerance yields UNDETERMINED retries; after 3 attempts a claim stays live and keeps blocking remainder withdrawal until judged — liveness depends on evidence staying fetchable.
+- Near-duplicate detection is token-based; paraphrased duplicate incidents with different evidence can still pass filing and rely on adjudication.
+- Testnet demo only; not audited for mainnet value.
