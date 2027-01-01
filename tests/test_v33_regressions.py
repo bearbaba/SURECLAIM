@@ -95,12 +95,16 @@ def test_wrong_unit_undetermined_not_denied(h):
 
 
 # 8
-def test_proven_amount_ratio_mismatch_undetermined(h):
+def test_proven_amount_ratio_invariant_by_construction(h):
+    # Model says 75% but proven_amount 1000/8000: percent is
+    # derived from amount (12% -> band 10), never trusted.
     h.create_scaled(); h.claim()
     out = h.adjudicate(verdict(True, 75, proven_amount=1000))
-    assert out == "UNDETERMINED"
-    assert h.credit(ALICE) == 0
-    assert h.policy()["reserved"] == 8000
+    assert out == "APPROVED"
+    c = h.get_claim()
+    assert c["proven_percent"] == 10
+    assert c["proven_amount"] == 800
+    assert c["payout"] == 300 and h.credit(ALICE) == 300
 
 
 # 9
