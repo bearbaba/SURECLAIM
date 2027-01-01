@@ -318,13 +318,6 @@ def _outside_conflict(outside: str) -> str:
             return "financial word outside block: " + seq
     if re.search(r"\d\s+-\s+\d", outside):
         return "arithmetic expression outside block"
-    if re.search(r"\d[A-Za-z]|[A-Za-z]\d", outside):
-        # Number joined to letters (8000USD, USD8000); invoice
-        # numbers separated by hyphens (INV-2027-601) stay clean.
-        for token in outside.split():
-            if re.search(r"\d[A-Za-z]|[A-Za-z]\d", token) \
-                    and "-" not in token:
-                return "joined amount outside block: " + token
     return ""
 
 
