@@ -300,8 +300,10 @@ def _judge_nondet(terms, exclusions, incident, claimed, deductible,
             _require(isinstance(v, int), "integer field malformed")
             return v
         raw = {"covered": _bool(raw["covered"]),
-               "same_event": _bool(raw["same_event"]),
-               "same_asset": _bool(raw["same_asset"]),
+               "same_event": _bool(raw.get(
+                   "same_event", raw.get("sameEvent"))),
+               "same_asset": _bool(raw.get(
+                   "same_asset", raw.get("sameAsset"))),
                "proven_percent": _int(raw["proven_percent"]),
                "proven_amount": _int(raw["proven_amount"]),
                "unit": str(raw["unit"]),
