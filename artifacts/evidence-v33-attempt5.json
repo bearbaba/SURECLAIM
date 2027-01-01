@@ -1,0 +1,132 @@
+{
+  "txs": [
+    {
+      "label": "create_policy",
+      "tx": "0xe1f89f87016eeb57948ffaa9ba276d7d12df98e817b464986cc70dcc3c7a87a5",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "file_claim_c1",
+      "tx": "0x48b0bc315af527545f5d21d3134dc048a63c2ba7219a5c900915c5b81904b1a5",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "adjudicate_c1",
+      "tx": "0x530ad88eb7b4b1112eee48f27f5f64f3bd55fef7055ae42608d2645a4d6e250c",
+      "exec": "FINISHED_WITH_RETURN"
+    }
+  ],
+  "protocol": "sureclaim-v3.3",
+  "chain": "studionet",
+  "chain_id": 61999,
+  "wallet": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0",
+  "tests": "129 passed",
+  "source_sha256": "3e1283a01110f713c4b1a7d535f30975685a7ab933ba6b7893b45ca2b39b6c76",
+  "source_bytes": 38409,
+  "contract": "0x6e83F4B1c6951B62ea3AAb0EDEe32Cae2a18908a",
+  "deploy_tx": "0xa6d1bbd28400bd5c9ee767dc6bed3770797a90109b3362fa2cec386799eed3bf",
+  "explorer": "https://explorer-studio.genlayer.com/address/0x6e83F4B1c6951B62ea3AAb0EDEe32Cae2a18908a",
+  "claim_c1_after_adjudicate": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 0,
+    "appeal_note": "",
+    "appealed": false,
+    "asset_id": "laptop-sim-001",
+    "claim_id": "c1",
+    "claimant": "0xfc9ed9c21195177759ff17cf8b89e16c8599401b",
+    "claimed_amount": 8000,
+    "denied_at": 0,
+    "event_id": "evt-fall-001",
+    "evidence_history": [
+      {
+        "sha256": "026f3a6047961bfef44214e9ebf6679039849e202ccb1bc778b590301bfc2136",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-vague.html"
+      }
+    ],
+    "evidence_sha256": "026f3a6047961bfef44214e9ebf6679039849e202ccb1bc778b590301bfc2136",
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-vague.html",
+    "filed_at": 1798784078,
+    "hard_deadline": 1803968035,
+    "incident": "Laptop fell from desk on Monday, screen cracked across the panel, repair shop invoice attached for review.",
+    "incident_sha256": "647bb4f969c9de89f6cca163356ae9b5eaac14cdabf9eaf56c9d722826fb1510",
+    "judge_attempts": 1,
+    "next_attempt_at": 1798784716,
+    "original_incident": "Laptop fell from desk on Monday, screen cracked across the panel, repair shop invoice attached for review.",
+    "payout": 0,
+    "pinned_quote": "Repair note: laptop not working",
+    "policy_id": "demo-v33",
+    "proven_amount": 0,
+    "proven_percent": -1,
+    "rationale": "Inconclusive (AI_ERROR: model or schema failure: UserError(message='boolean field malformed')); not denied, retryable, reservation held.",
+    "serial_number": "SIM-001",
+    "status": "UNDETERMINED",
+    "unit": "CREDITS"
+  },
+  "claim_c1": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 0,
+    "appeal_note": "",
+    "appealed": false,
+    "asset_id": "laptop-sim-001",
+    "claim_id": "c1",
+    "claimant": "0xfc9ed9c21195177759ff17cf8b89e16c8599401b",
+    "claimed_amount": 8000,
+    "denied_at": 0,
+    "event_id": "evt-fall-001",
+    "evidence_history": [
+      {
+        "sha256": "026f3a6047961bfef44214e9ebf6679039849e202ccb1bc778b590301bfc2136",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-vague.html"
+      }
+    ],
+    "evidence_sha256": "026f3a6047961bfef44214e9ebf6679039849e202ccb1bc778b590301bfc2136",
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-vague.html",
+    "filed_at": 1798784078,
+    "hard_deadline": 1803968035,
+    "incident": "Laptop fell from desk on Monday, screen cracked across the panel, repair shop invoice attached for review.",
+    "incident_sha256": "647bb4f969c9de89f6cca163356ae9b5eaac14cdabf9eaf56c9d722826fb1510",
+    "judge_attempts": 1,
+    "next_attempt_at": 1798784716,
+    "original_incident": "Laptop fell from desk on Monday, screen cracked across the panel, repair shop invoice attached for review.",
+    "payout": 0,
+    "pinned_quote": "Repair note: laptop not working",
+    "policy_id": "demo-v33",
+    "proven_amount": 0,
+    "proven_percent": -1,
+    "rationale": "Inconclusive (AI_ERROR: model or schema failure: UserError(message='boolean field malformed')); not denied, retryable, reservation held.",
+    "serial_number": "SIM-001",
+    "status": "UNDETERMINED",
+    "unit": "CREDITS"
+  },
+  "policy": {
+    "appeal_earmarked": 0,
+    "claim_ids": [
+      "c1"
+    ],
+    "created_at": 1798784035,
+    "deductible": 500,
+    "ends_at": 1801376035,
+    "exclusions": "Excludes theft, intentional damage, cosmetic scratches.",
+    "owner": "0x5ca25dee4373049bc99767ea64644fc97a2b9cf0",
+    "per_claim_cap": 10000,
+    "policy_id": "demo-v33",
+    "pool": 50000,
+    "reserved": 8000,
+    "terms": "Covers accidental damage to insured laptops including screen breakage, liquid spills and motherboard failure during normal use, with repair invoices as evidence.",
+    "terms_sha256": "580579eaca35b11968ac72010db7075a7a6ae2e3ea97c3632189e926a4c0fa32",
+    "title": "Laptop cover",
+    "unit": "CREDITS"
+  },
+  "stats": {
+    "claims_created": 1,
+    "conserved": true,
+    "policies_created": 1,
+    "protocol": "sureclaim-v3.3",
+    "residual_wei": 0,
+    "total_credits_wei": 0,
+    "total_deposited_wei": 50000,
+    "total_held_wei": 50000,
+    "total_withdrawn_wei": 0
+  },
+  "residual_wei": 0
+}

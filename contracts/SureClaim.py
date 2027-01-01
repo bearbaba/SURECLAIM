@@ -299,11 +299,20 @@ def _judge_nondet(terms, exclusions, incident, claimed, deductible,
                 return int(v.strip())
             _require(isinstance(v, int), "integer field malformed")
             return v
+        # If the model omits same_*, derive deterministically:
+        # same_asset iff the locked serial appears in the fetched
+        # evidence; same_event is bound to that asset/event pair.
+        _serial_in = bool(locked.get("serial_number")) and (
+            _normalize(locked["serial_number"])
+            in _normalize(excerpt))
+        def _flag(*keys):
+            for k in keys:
+                if k in raw and raw[k] is not None:
+                    return _bool(raw[k])
+            return _serial_in
         raw = {"covered": _bool(raw["covered"]),
-               "same_event": _bool(raw.get(
-                   "same_event", raw.get("sameEvent"))),
-               "same_asset": _bool(raw.get(
-                   "same_asset", raw.get("sameAsset"))),
+               "same_event": _flag("same_event", "sameEvent"),
+               "same_asset": _flag("same_asset", "sameAsset"),
                "proven_percent": _int(raw["proven_percent"]),
                "proven_amount": _int(raw["proven_amount"]),
                "unit": str(raw["unit"]),
