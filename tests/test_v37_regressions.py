@@ -86,11 +86,11 @@ def test_correct_closed_block_still_approved(h):
     assert h.credit(ALICE) == 7500
 
 
-def test_exact_unit_close_still_approved(h):
+def test_exact_unit_close_undetermined_v39(h):
     text = doc().replace("repair_total 8000",
                          "repair_total 8000 WEI.")
-    assert run(h, ai_true(), text) == "APPROVED"
-    assert h.credit(ALICE) == 7500
+    assert run(h, ai_true(), text) == "UNDETERMINED"  # v3.9: no trailing unit inside closed block
+    assert h.credit(ALICE) == 0
 
 
 def test_appeal_correct_still_approved(h):
