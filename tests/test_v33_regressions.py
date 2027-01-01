@@ -35,7 +35,9 @@ def structured_page(event="evt-c1", asset="asset-c1",
             "screen damage. SURECLAIM_BEGIN event_id " + event
             + " asset_id " + asset + " serial_number " + serial
             + " unit " + unit + " repair_total " + total
-            + " SURECLAIM_END screen replaced and tested.")
+            + " SURECLAIM_END SURECLAIM_ITEMS_BEGIN item panel "
+            + (total if total.isdigit() else "8000")
+            + " SURECLAIM_ITEMS_END screen replaced and tested.")
     body = ("<html><body>" + text + "</body></html>").encode()
     pin = " ".join(text.split()[:5])
     ev_hash = sc._evidence_sha256(sc._visible_excerpt(body.decode()))

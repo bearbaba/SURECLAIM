@@ -35,12 +35,14 @@ EXCLUSIONS = "Excludes theft, intentional damage, cosmetic scratches."
 PAGE = (b"<html><body>Repair invoice: screen replacement "
         b"paid in full. SURECLAIM_BEGIN event_id evt-c1 "
         b"asset_id asset-c1 serial_number SN-c1 unit WEI "
-        b"repair_total 8000 SURECLAIM_END</body></html>")
+        b"repair_total 8000 SURECLAIM_END SURECLAIM_ITEMS_BEGIN item panel 5200 item labour 1800 item diagnostics 600 item tax 400 SURECLAIM_ITEMS_END</body></html>")
 PAGE2 = (b"<html><body>Second report: technician confirms "
          b"accidental screen damage. SURECLAIM_BEGIN "
          b"event_id evt-c1 asset_id asset-c1 "
-         b"serial_number SN-c1 unit WEI repair_total 8000 "
-         b"SURECLAIM_END</body></html>")
+         b"serial_number SN-c1 unit WEI repair_total 8000 SURECLAIM_END "
+         b"SURECLAIM_ITEMS_BEGIN item panel 5200 item labour 1800 "
+         b"item diagnostics 600 item tax 400 "
+         b"SURECLAIM_ITEMS_END</body></html>")
 PIN = "Repair invoice: screen replacement paid"
 PIN2 = "Second report: technician confirms accidental"
 HASH = sc._evidence_sha256(sc._visible_excerpt(PAGE.decode()))
@@ -581,7 +583,7 @@ def test_full_lifecycle_residual_zero(h):
 
 
 def test_protocol(h):
-    assert h.c.get_protocol_version() == "sureclaim-v3.9"
+    assert h.c.get_protocol_version() == "sureclaim-v3.10"
 
 
 @pytest.mark.parametrize("claimed,pct,ded,expected", [

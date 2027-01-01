@@ -103,8 +103,9 @@ def test_v39_correct_still_approved(h, unit):
     assert h.credit(ALICE) == 7500
 
 
-def test_version_token_prose_still_approved(h):
-    # "v39" is a version token, not a joined amount.
+def test_version_token_prose_undetermined_v310(h):
+    # v3.10: prose outside the blocks carries no digits at all;
+    # version/invoice tokens belong in the metadata block.
     text = doc(extra="Report v39 attached for review.")
-    assert run(h, text) == "APPROVED"
-    assert h.credit(ALICE) == 7500
+    assert run(h, text) == "UNDETERMINED"
+    assert h.credit(ALICE) == 0

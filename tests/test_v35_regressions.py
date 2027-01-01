@@ -29,6 +29,24 @@ def ai_true(proven=8000, **kw):
     return v
 
 
+def items_block(total):
+    # v3.10 itemised block summing exactly to repair_total.
+    try:
+        t = int(total)
+        if str(t) != str(total):
+            raise ValueError
+    except (TypeError, ValueError):
+        t = 8000
+    panel = t * 65 // 100
+    labour = t * 225 // 1000
+    diagnostics = t * 75 // 1000
+    tax = t - panel - labour - diagnostics
+    return ("SURECLAIM_ITEMS_BEGIN item panel " + str(panel)
+            + " item labour " + str(labour)
+            + " item diagnostics " + str(diagnostics)
+            + " item tax " + str(tax) + " SURECLAIM_ITEMS_END")
+
+
 def doc(event="evt-c1", asset="asset-c1", serial="SN-c1",
         unit="WEI", total="8000", omit=(), extra=""):
     fields = [("event_id", event), ("asset_id", asset),
@@ -38,7 +56,7 @@ def doc(event="evt-c1", asset="asset-c1", serial="SN-c1",
                     if k not in omit)
     return ("Repair invoice technician confirms accidental "
             "screen damage from a fall. SURECLAIM_BEGIN " + body
-            + " SURECLAIM_END " + extra
+            + " SURECLAIM_END " + items_block(total) + " " + extra
             + " Screen replaced, tested working, paid in full.")
 
 

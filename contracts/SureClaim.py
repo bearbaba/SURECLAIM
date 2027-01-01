@@ -1,6 +1,6 @@
 # v0.2.16
 # { "Depends": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6" }
-"""SURECLAIM v3.8 - warranty/insurance claim adjudication.
+"""SURECLAIM v3.10 - warranty/insurance claim adjudication.
 
 The sponsor funds a coverage pool and publishes immutable policy terms
 (covered perils, exclusions, deductible, per-claim cap). Identity is
@@ -10,9 +10,11 @@ asset_id, serial_number, unit and integer repair_total, exact-matched
 against the locked claim and policy unit. A single wrong value is a
 conclusive denial with zero payout however the model would judge; a
 missing, duplicate or malformed field is UNDETERMINED with the
-reservation held (v3.8 closed structured-block parser: no
-expression after a valid unit, no joined/symbol/colon currency
-contradiction outside the block). Consensus LLM judgement then decides only the
+reservation held (v3.10 closed structured document: identity
+block, required itemised block summing exactly to repair_total,
+optional metadata block with deterministic invoice_id/date
+formats, and prose outside every block carrying no digits, no
+financial symbols and no cardinal number words). Consensus LLM judgement then decides only the
 judgement questions - is the peril covered, does an exclusion apply,
 is the evidence sufficient, is the cost reasonable - under a verdict
 schema with no identity or unit fields for the model to assert.
@@ -53,7 +55,7 @@ import json
 import re
 from datetime import datetime, timezone
 
-PROTOCOL = "sureclaim-v3.9"
+PROTOCOL = "sureclaim-v3.10"
 MIN_POOL_WEI = 10000
 MAX_POOL_WEI = 100 * 10 ** 18
 MIN_DURATION_SECS = 86400
@@ -249,7 +251,8 @@ def _inconclusive(outcome: str, detail: str) -> dict:
             "verified_invoice_total": -1,
             "document_event_id": "", "document_asset_id": "",
             "document_serial_number": "", "document_unit": "",
-            "reason": ""}
+            "itemised_total": -1, "invoice_id": "",
+            "issued_date": "", "reason": ""}
 
 
 def _validate_unit(value: str) -> str:
@@ -288,65 +291,87 @@ _CURRENCY_SYMBOL_UNIT = {
 
 BLOCK_BEGIN = "SURECLAIM_BEGIN"
 BLOCK_END = "SURECLAIM_END"
+ITEMS_BEGIN = "SURECLAIM_ITEMS_BEGIN"
+ITEMS_END = "SURECLAIM_ITEMS_END"
+META_BEGIN = "SURECLAIM_META_BEGIN"
+META_END = "SURECLAIM_META_END"
 _OPERATOR_WORDS = frozenset(
-    "divided multiplied plus minus times per".split())
-_OPERATOR_CHARS = "/+*=\u00d7\u00f7%^~|\\<>#@$"
+    "divided multiplied plus minus times per less equals "
+    "subtract subtracted deduct deducted".split())
+_CARDINAL_WORDS = frozenset(
+    "zero one two three four five six seven eight nine ten "
+    "eleven twelve thirteen fourteen fifteen sixteen seventeen "
+    "eighteen nineteen twenty thirty forty fifty sixty seventy "
+    "eighty ninety hundred thousand million billion trillion "
+    "dozen half quarter".split())
+# Prose outside every structured block may only use letters,
+# spaces and plain sentence punctuation. Digits, currency or
+# operator symbols and every other character are financial
+# data by construction and belong in a structured block.
+_PROSE_PUNCT = frozenset(" .,;:'\"()-")
 
 
 def _outside_conflict(outside: str) -> str:
-    """v3.9 prose whitelist outside the closed block.
+    """v3.10 prose whitelist outside the structured blocks.
 
     Explanatory prose may describe the loss, but it may carry
-    no financial data at all: no currency code, word or symbol
-    (matching unit included), no arithmetic operator character
-    or operator word, no number joined to letters. Bare
-    itemised numbers and invoice numbers stay clean. Anything
-    financial outside the one structured block is ambiguous
-    by construction, whatever separator or punctuation it
-    uses, so it is UNDETERMINED before any LLM call."""
-    for symbol in _CURRENCY_SYMBOL_UNIT:
-        if symbol in outside:
-            return "currency symbol outside block: " + symbol
-    for ch in _OPERATOR_CHARS:
-        if ch in outside:
-            return "operator outside block: " + ch
+    no financial data at all: no digit in any script, no
+    currency/operator symbol or other non-sentence character,
+    no currency code or word, no operator word and no
+    cardinal number word. Itemised amounts live in the items
+    block, invoice numbers and dates in the metadata block.
+    Anything else is ambiguous by construction, whatever
+    separator, punctuation or currency it uses, so it is
+    UNDETERMINED before any LLM call."""
+    for ch in outside:
+        if ch.isdigit():
+            return "digit outside structured block"
+        if not (ch.isalpha() or ch in _PROSE_PUNCT):
+            return "financial symbol outside block: " + ch
     for seq in re.findall(r"[A-Za-z]+", outside):
         low = seq.casefold()
-        if (seq.upper() in _AMOUNT_UNIT_CODES
+        if ((seq.isupper() and 2 <= len(seq) <= 4)
+                or seq.upper() in _AMOUNT_UNIT_CODES
                 or low in _CURRENCY_WORDS
-                or low in _OPERATOR_WORDS):
+                or low in _OPERATOR_WORDS
+                or low in _CARDINAL_WORDS):
             return "financial word outside block: " + seq
-    if re.search(r"\d\s+-\s+\d", outside):
-        return "arithmetic expression outside block"
     return ""
 
 
 def _structured_document(excerpt: str, locked: dict) -> tuple:
-    """Strictly parse the one closed structured block (v3.9).
+    """Strictly parse the closed structured document (v3.10).
 
     Returns (fields, inconclusive_detail, mismatched_fields).
 
-    The document must contain exactly one block with clear
-    boundaries and nothing else financial anywhere:
+    The document must contain, in order, exactly one identity
+    block and exactly one itemised block, plus optionally one
+    metadata block, and nothing financial anywhere else:
 
         SURECLAIM_BEGIN event_id <v> asset_id <v>
         serial_number <v> unit <U> repair_total <integer>
         SURECLAIM_END
+        SURECLAIM_ITEMS_BEGIN item <label> <integer> [...]
+        SURECLAIM_ITEMS_END
+        SURECLAIM_META_BEGIN invoice_id <INV-YYYY-NNN>
+        issued_date <YYYY-MM-DD> SURECLAIM_META_END
 
-    Exactly five fields, canonical order, exact types, one
-    plain non-negative integer amount, one canonical uppercase
-    unit, no trailing unit token, no expression, no extra
-    token inside the block. Each field name and each boundary
-    marker must occur exactly once in the whole document, so a
-    duplicate key rejects even when identical or malformed.
-    Prose outside the block is whitelisted by
-    _outside_conflict: no currency, operator or joined amount
-    in any separator form. Anything ambiguous is inconclusive
-    (UNDETERMINED, reservation held, zero payout); a single
-    well-formed block whose values differ from the locked
-    identity is a conclusive mismatch (DENIED). No value is
-    inferred from prose or the model."""
-    for marker in (BLOCK_BEGIN, BLOCK_END):
+    Item labels are unique lowercase words, item amounts are
+    plain non-negative integers with no unit or expression,
+    and the itemised sum must equal repair_total exactly.
+    Metadata values use deterministic formats only. Each
+    field name and boundary marker must occur exactly once in
+    the whole document, so a duplicate key rejects even when
+    identical or malformed. Prose outside every block is
+    whitelisted by _outside_conflict: no digits, no financial
+    symbols, no cardinal number words. Anything ambiguous is
+    inconclusive (UNDETERMINED, reservation held, zero
+    payout); a single well-formed document whose identity
+    values differ from the locked claim is a conclusive
+    mismatch (DENIED). No value is inferred from prose or
+    the model."""
+    for marker in (BLOCK_BEGIN, BLOCK_END,
+                   ITEMS_BEGIN, ITEMS_END):
         occurrences = re.findall(
             r"(?<![A-Za-z0-9_])" + marker + r"(?![A-Za-z0-9_])",
             excerpt)
@@ -354,6 +379,14 @@ def _structured_document(excerpt: str, locked: dict) -> tuple:
             return {}, "missing block boundary: " + marker, []
         if len(occurrences) > 1:
             return {}, "duplicate block boundary: " + marker, []
+    meta_counts = []
+    for marker in (META_BEGIN, META_END):
+        meta_counts.append(len(re.findall(
+            r"(?<![A-Za-z0-9_])" + marker + r"(?![A-Za-z0-9_])",
+            excerpt)))
+    if meta_counts not in ([0, 0], [1, 1]):
+        return {}, "malformed metadata block boundary", []
+    has_meta = meta_counts == [1, 1]
     for field in STRUCTURED_FIELDS:
         occurrences = re.findall(
             r"(?<![A-Za-z0-9_])" + field + r"(?![A-Za-z0-9_])",
@@ -362,6 +395,12 @@ def _structured_document(excerpt: str, locked: dict) -> tuple:
             return {}, "missing structured field: " + field, []
         if len(occurrences) > 1:
             return {}, "duplicate structured field: " + field, []
+    for field in ("invoice_id", "issued_date"):
+        occurrences = re.findall(
+            r"(?<![A-Za-z0-9_])" + field + r"(?![A-Za-z0-9_])",
+            excerpt, re.IGNORECASE)
+        if len(occurrences) != (1 if has_meta else 0):
+            return {}, "metadata field count: " + field, []
     match = re.search(
         r"(?<![A-Za-z0-9_])" + BLOCK_BEGIN
         + r" event_id (\S+) asset_id (\S+) "
@@ -386,11 +425,56 @@ def _structured_document(excerpt: str, locked: dict) -> tuple:
         return {}, "invalid structured field: unit", []
     if re.fullmatch(r"0|[1-9][0-9]{0,29}", total) is None:
         return {}, "invalid structured field: repair_total", []
-    outside = excerpt[:match.start()] + " " + excerpt[match.end():]
+    items_match = re.search(
+        r"(?<![A-Za-z0-9_])" + ITEMS_BEGIN
+        + r"((?: item [a-z][a-z_]{1,31} (?:0|[1-9][0-9]{0,29})){1,20}) "
+        + ITEMS_END + r"(?![A-Za-z0-9_])",
+        excerpt)
+    if items_match is None:
+        return {}, "malformed itemised block", []
+    if items_match.start() < match.end():
+        return {}, "itemised block out of order", []
+    items = re.findall(
+        r" item ([a-z][a-z_]{1,31}) (0|[1-9][0-9]{0,29})",
+        items_match.group(1))
+    labels = [label for label, _amount in items]
+    if len(set(labels)) != len(labels):
+        return {}, "duplicate item label", []
+    itemised_total = sum(int(amount) for _label, amount in items)
+    spans = [(match.start(), match.end()),
+             (items_match.start(), items_match.end())]
+    fields["invoice_id"] = ""
+    fields["issued_date"] = ""
+    if has_meta:
+        meta_match = re.search(
+            r"(?<![A-Za-z0-9_])" + META_BEGIN
+            + r" invoice_id ([A-Z]{2,4}-[0-9]{4}-[0-9]{3,6}) "
+            r"issued_date ([0-9]{4}-[0-9]{2}-[0-9]{2}) "
+            + META_END + r"(?![A-Za-z0-9_])",
+            excerpt)
+        if meta_match is None:
+            return {}, "malformed metadata block", []
+        if meta_match.start() < items_match.end():
+            return {}, "metadata block out of order", []
+        invoice_id, issued_date = meta_match.groups()
+        year, month, day = (int(part)
+                            for part in issued_date.split("-"))
+        if not (2000 <= year <= 2100 and 1 <= month <= 12
+                and 1 <= day <= 31):
+            return {}, "invalid issued_date", []
+        fields["invoice_id"] = invoice_id
+        fields["issued_date"] = issued_date
+        spans.append((meta_match.start(), meta_match.end()))
+    outside = excerpt
+    for start, end in sorted(spans, reverse=True):
+        outside = outside[:start] + " " + outside[end:]
     conflict = _outside_conflict(outside)
     if conflict:
         return {}, conflict, []
     fields["repair_total"] = int(total)
+    fields["itemised_total"] = itemised_total
+    if itemised_total != fields["repair_total"]:
+        return {}, "itemised sum != repair_total", []
     mismatched = [f for f in ("event_id", "asset_id",
                               "serial_number", "unit")
                   if fields[f] != locked.get(f, "")]
@@ -423,7 +507,10 @@ def _judge_nondet(terms, exclusions, incident, claimed, deductible,
                 "document_event_id": fields["event_id"],
                 "document_asset_id": fields["asset_id"],
                 "document_serial_number": fields["serial_number"],
-                "document_unit": fields["unit"]}
+                "document_unit": fields["unit"],
+                "itemised_total": fields["itemised_total"],
+                "invoice_id": fields["invoice_id"],
+                "issued_date": fields["issued_date"]}
     if mismatched:
         return {"outcome": "JUDGED", "detail": "",
                 "covered": False,
@@ -443,7 +530,8 @@ def _judge_nondet(terms, exclusions, incident, claimed, deductible,
     prompt = (
         "You are an impartial claims adjudicator. The evidence "
         "document's identity (event, asset, serial, unit) and "
-        "its repair_total have already been verified "
+        "its repair_total and itemised sum have already been "
+        "verified "
         "deterministically by the contract; do not judge "
         "identity. Decide only: is the peril covered by the "
         "TERMS and not hit by EXCLUSIONS (coverage), does the "
@@ -575,7 +663,12 @@ def _verdicts_agree(leader: dict, mine: dict, claimed: int,
             or leader.get("document_serial_number")
             != mine.get("document_serial_number")
             or leader.get("document_unit")
-            != mine.get("document_unit")):
+            != mine.get("document_unit")
+            or leader.get("itemised_total")
+            != mine.get("itemised_total")
+            or leader.get("invoice_id") != mine.get("invoice_id")
+            or leader.get("issued_date")
+            != mine.get("issued_date")):
         return False
     # Exact agreement on the canonical proven band/amount (and
     # therefore on the payout): any difference aborts the tx.
@@ -798,7 +891,9 @@ class SureClaim(gl.Contract):
              "proven_percent": -1, "proven_amount": 0, "payout": 0,
              "verified_invoice_total": -1, "document_event_id": "",
              "document_asset_id": "", "document_serial_number": "",
-             "document_unit": "", "rationale": "",
+             "document_unit": "", "itemised_total": -1,
+             "invoice_id": "", "issued_date": "",
+             "rationale": "",
              "filed_at": now}
         self.claims_created = u256(int(self.claims_created) + 1)
         self._save_claim(c)
@@ -874,6 +969,9 @@ class SureClaim(gl.Contract):
         c["document_serial_number"] = result.get(
             "document_serial_number", "")
         c["document_unit"] = result.get("document_unit", "")
+        c["itemised_total"] = result.get("itemised_total", -1)
+        c["invoice_id"] = result.get("invoice_id", "")
+        c["issued_date"] = result.get("issued_date", "")
         c["payout"] = payout
         c["rationale"] = result["reason"]
         c["status"] = "APPROVED" if payout > 0 else "DENIED"

@@ -26,13 +26,19 @@ def page(text):
 SERIAL_PAGE = ("Repair invoice technician confirms accidental "
                "screen damage. SURECLAIM_BEGIN event_id evt-c1 "
                "asset_id asset-c1 serial_number SN-c1 unit WEI "
-               "repair_total 8000 SURECLAIM_END screen replaced "
-               "and tested working.")
+               "repair_total 8000 SURECLAIM_END "
+               "SURECLAIM_ITEMS_BEGIN item panel 5200 item labour "
+               "1800 item diagnostics 600 item tax 400 "
+               "SURECLAIM_ITEMS_END screen replaced and tested "
+               "working.")
 USD_PAGE = ("Repair invoice technician confirms accidental "
             "screen damage. SURECLAIM_BEGIN event_id evt-c1 "
             "asset_id asset-c1 serial_number SN-c1 unit USD "
-            "repair_total 8000 SURECLAIM_END screen replaced "
-            "and tested working.")
+            "repair_total 8000 SURECLAIM_END "
+            "SURECLAIM_ITEMS_BEGIN item panel 5200 item labour "
+            "1800 item diagnostics 600 item tax 400 "
+            "SURECLAIM_ITEMS_END screen replaced and tested "
+            "working.")
 WRONG_EVENT_PAGE = SERIAL_PAGE.replace("evt-c1", "evt-other-999")
 WRONG_ASSET_PAGE = SERIAL_PAGE.replace("asset-c1", "asset-other")
 SUBSTRING_PAGE = ("Repair invoice serial SN-c10 screen replacement "
