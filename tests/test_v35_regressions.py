@@ -37,7 +37,8 @@ def doc(event="evt-c1", asset="asset-c1", serial="SN-c1",
     body = " ".join(k + " " + v for k, v in fields
                     if k not in omit)
     return ("Repair invoice technician confirms accidental "
-            "screen damage from a fall. " + body + " " + extra
+            "screen damage from a fall. SURECLAIM_BEGIN " + body
+            + " SURECLAIM_END " + extra
             + " Screen replaced, tested working, paid in full.")
 
 
