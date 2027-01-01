@@ -57,18 +57,18 @@ def test_trailing_unit_mismatch_undetermined(h):
     assert run(h, ai_true(), text) == "UNDETERMINED"
 
 
-def test_trailing_unit_match_approved(h):
+def test_trailing_unit_match_undetermined_v39(h):
     text = doc().replace("repair_total 8000",
                          "repair_total 8000 WEI")
-    assert run(h, ai_true(), text) == "APPROVED"
-    assert h.credit(ALICE) == 7500
+    assert run(h, ai_true(), text) == "UNDETERMINED"  # v3.9: no trailing unit inside closed block
+    assert h.credit(ALICE) == 0
 
 
-def test_trailing_unit_sentence_period_approved(h):
+def test_trailing_unit_sentence_period_undetermined_v39(h):
     text = doc().replace("repair_total 8000",
                          "repair_total 8000 WEI.")
-    assert run(h, ai_true(), text) == "APPROVED"
-    assert h.credit(ALICE) == 7500
+    assert run(h, ai_true(), text) == "UNDETERMINED"  # v3.9: no trailing unit inside closed block
+    assert h.credit(ALICE) == 0
 
 
 # -- duplicate keys reject, even identical or malformed -------------
