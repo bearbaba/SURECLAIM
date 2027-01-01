@@ -18,3 +18,10 @@
 - LLM variance beyond tolerance yields UNDETERMINED retries; after 3 attempts a claim stays live and keeps blocking remainder withdrawal until judged — liveness depends on evidence staying fetchable.
 - Near-duplicate detection is token-based; paraphrased duplicate incidents with different evidence can still pass filing and rely on adjudication.
 - Testnet demo only; not audited for mainnet value.
+
+## P0 fixes in v3.1 (ChatGPT adversarial review)
+1. **Payout-band consensus** — ±15 proven tolerance changed payout. Proven percent is canonicalized to a 5-point band (floor); validators must agree exactly on the band.
+2. **Appeal reservation occupation** — denial released the reservation, later claims could occupy the pool and starve a timely appeal. Denial now earmarks the appeal amount (new claims and remainder withdrawal cannot touch it); earmark expires with the appeal window.
+3. **Original evidence reuse** — appeal overwrote evidence url/hash, freeing the original for reuse. Full evidence history is kept and every version stays single-use per policy.
+4. **UNDETERMINED locks pool forever** — live claims now have a hard deadline (policy end + 30 days, extended past appeal windows); after it anyone can expire the claim, releasing the reservation with no payout and no denial.
+Regression tests: `tests/test_v31_regressions.py` (failed before, pass after; 109 total).

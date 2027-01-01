@@ -42,7 +42,7 @@ import json
 import re
 from datetime import datetime, timezone
 
-PROTOCOL = "sureclaim-v2"
+PROTOCOL = "sureclaim-v3.1"
 MIN_POOL_WEI = 10000
 MAX_POOL_WEI = 100 * 10 ** 18
 MIN_DURATION_SECS = 86400
@@ -50,7 +50,8 @@ MAX_DURATION_SECS = 365 * 24 * 3600
 MAX_JUDGE_ATTEMPTS = 3
 RETRY_COOLDOWN_SECS = 600
 APPEAL_WINDOW_SECS = 30 * 24 * 3600
-PROVEN_TOLERANCE = 15
+DECISION_BAND = 5  # proven_percent canonicalized to 5-point bands
+HARD_GRACE_SECS = 30 * 24 * 3600  # UNDETERMINED hard deadline grace
 NEAR_DUP_BP = 8500
 MAX_TEXT = 4000
 MAX_INCIDENT = 1500
@@ -263,6 +264,10 @@ def _judge_nondet(terms, exclusions, incident, claimed, deductible,
                  and len(raw["reason"].strip()) > 0, "reason empty")
         if not raw["covered"]:
             pct = 0
+        # Canonical decision field: floor to a 5-point band.
+        # Consensus is exact on the band, so a +/-15 raw wobble
+        # can never change the payout.
+        pct = pct // DECISION_BAND * DECISION_BAND
         return {"outcome": "JUDGED", "detail": "",
                 "covered": raw["covered"], "proven_percent": pct,
                 "reason": _clean(raw["reason"], MAX_REASON)}
@@ -282,16 +287,9 @@ def _verdicts_agree(leader: dict, mine: dict, claimed: int,
                 and leader["outcome"] in INCONCLUSIVE)
     if leader["covered"] != mine["covered"]:
         return False
-    # Same side of the money threshold: one side paying and the other
-    # not is disagreement however close the percentages look.
-    leader_pays = _payout(claimed, leader["proven_percent"],
-                          deductible) > 0
-    mine_pays = _payout(claimed, mine["proven_percent"],
-                        deductible) > 0
-    if leader_pays != mine_pays:
-        return False
-    return abs(leader["proven_percent"]
-               - mine["proven_percent"]) <= PROVEN_TOLERANCE
+    # Exact agreement on the canonical proven band (and therefore
+    # on the payout): any band difference aborts the transaction.
+    return leader["proven_percent"] == mine["proven_percent"]
 
 
 @gl.evm.contract_interface
@@ -398,7 +396,8 @@ class SureClaim(gl.Contract):
              "exclusions": exclusions,
              "terms_sha256": _text_hash(terms + "|" + exclusions),
              "deductible": deductible, "per_claim_cap": cap,
-             "pool": pool, "reserved": 0, "claim_ids": [],
+             "pool": pool, "reserved": 0, "appeal_earmarked": 0,
+             "claim_ids": [],
              "created_at": now, "ends_at": now + duration}
         self._save_policy(p)
         return policy_id
@@ -423,10 +422,16 @@ class SureClaim(gl.Contract):
             if other_id == exclude_claim:
                 continue
             other = self._claim(p["policy_id"], other_id)
-            _require(other["evidence_url"] != url,
-                     "evidence url already used in this policy")
-            _require(other["evidence_sha256"] != evidence_hash,
-                     "evidence content already used in this policy")
+            # Every evidence version ever used stays single-use,
+            # including the original replaced by an appeal.
+            history = other.get("evidence_history") or [
+                {"url": other["evidence_url"],
+                 "sha256": other["evidence_sha256"]}]
+            for entry in history:
+                _require(entry["url"] != url,
+                         "evidence url already used in this policy")
+                _require(entry["sha256"] != evidence_hash,
+                         "evidence content already used in this policy")
             _require(other["incident_sha256"] != _text_hash(incident),
                      "incident already claimed in this policy")
             _require(_jaccard_bp(_tokens(incident),
@@ -457,7 +462,8 @@ class SureClaim(gl.Contract):
         _require(not self.claims.get(policy_id + "/" + claim_id, ""),
                  "claim id exists")
         self._check_duplicate(p, incident, url, evidence_hash, "")
-        available = p["pool"] - p["reserved"]
+        available = (p["pool"] - p["reserved"]
+                     - p.get("appeal_earmarked", 0))
         _require(amount <= available,
                  "pool cannot reserve this claim; top up required")
         # Reserve at filing: sponsor remainder can never touch this.
@@ -469,6 +475,10 @@ class SureClaim(gl.Contract):
              "incident_sha256": _text_hash(incident),
              "evidence_url": url, "pinned_quote": pin,
              "evidence_sha256": evidence_hash,
+             "evidence_history": [{"url": url,
+                                   "sha256": evidence_hash}],
+             "appeal_earmark": 0,
+             "hard_deadline": p["ends_at"] + HARD_GRACE_SECS,
              "status": "FILED", "judge_attempts": 0,
              "next_attempt_at": 0, "denied_at": 0,
              "appeal_attempts": 0, "appealed": False,
@@ -525,6 +535,15 @@ class SureClaim(gl.Contract):
         c["status"] = "APPROVED" if payout > 0 else "DENIED"
         if c["status"] == "DENIED" and not c.get("denied_at"):
             c["denied_at"] = _now()
+        if c["status"] == "DENIED" and not c["appealed"]:
+            # Earmark the appeal amount: later claims cannot occupy
+            # the money a timely appeal needs to re-reserve.
+            p["appeal_earmarked"] = (p.get("appeal_earmarked", 0)
+                                     + c["claimed_amount"])
+            c["appeal_earmark"] = c["claimed_amount"]
+            c["hard_deadline"] = max(
+                c.get("hard_deadline", 0),
+                c["denied_at"] + APPEAL_WINDOW_SECS + HARD_GRACE_SECS)
         self._credit(c["claimant"], payout)
         self._save_claim(c)
         self._save_policy(p)
@@ -536,6 +555,8 @@ class SureClaim(gl.Contract):
         c = self._claim(policy_id, claim_id)
         _require(c["status"] in ("FILED", "UNDETERMINED"),
                  "claim not awaiting adjudication")
+        _require(_now() <= c.get("hard_deadline", 0),
+                 "claim hard deadline passed; expire it")
         _require(c["judge_attempts"] < MAX_JUDGE_ATTEMPTS,
                  "judge attempts exhausted")
         _require(_now() >= c.get("next_attempt_at", 0),
@@ -572,13 +593,25 @@ class SureClaim(gl.Contract):
             evidence_hash = _validate_sha256(evidence_sha256)
             _require(evidence_hash != c["evidence_sha256"],
                      "appeal evidence content must be new")
+            for entry in c.get("evidence_history", []):
+                _require(entry["url"] != url
+                         and entry["sha256"] != evidence_hash,
+                         "appeal cannot reuse earlier evidence")
             self._check_duplicate(p, c["incident"] + " appeal " + note,
                                   url, evidence_hash, claim_id)
-            # Re-reserve for the appeal: denial released it, so the
-            # pool must be able to cover a reversed verdict.
-            _require(c["claimed_amount"] <= p["pool"] - p["reserved"],
-                     "pool cannot reserve appeal")
+            # Re-reserve from the denial earmark: the money was
+            # fenced off at denial, so no later claim could take it.
+            _require(c.get("appeal_earmark", 0)
+                     == c["claimed_amount"],
+                     "appeal earmark missing")
+            p["appeal_earmarked"] -= c["appeal_earmark"]
+            c["appeal_earmark"] = 0
             p["reserved"] += c["claimed_amount"]
+            c["evidence_history"] = c.get("evidence_history", []) + [
+                {"url": url, "sha256": evidence_hash}]
+            c["hard_deadline"] = max(
+                c.get("hard_deadline", 0),
+                _now() + HARD_GRACE_SECS)
             c["appealed"] = True
             c["evidence_url"] = url
             c["pinned_quote"] = pin
@@ -607,6 +640,46 @@ class SureClaim(gl.Contract):
         return self._settle(p, c, result)
 
     @gl.public.write
+    def expire_appeal_reservation(self, policy_id: str,
+                                  claim_id: str) -> str:
+        p = self._policy(policy_id)
+        c = self._claim(policy_id, claim_id)
+        _require(c["status"] == "DENIED" and not c["appealed"]
+                 and c.get("appeal_earmark", 0) > 0,
+                 "no appeal earmark to expire")
+        _require(_now() > c.get("denied_at", 0) + APPEAL_WINDOW_SECS,
+                 "appeal window still open")
+        p["appeal_earmarked"] -= c["appeal_earmark"]
+        c["appeal_earmark"] = 0
+        self._save_claim(c)
+        self._save_policy(p)
+        return "EXPIRED"
+
+    @gl.public.write
+    def expire_undetermined_claim(self, policy_id: str,
+                                  claim_id: str) -> str:
+        """Hard deadline: a live claim nobody could judge conclusively
+        expires with no payout and no denial, releasing its
+        reservation so the pool can never lock forever."""
+        p = self._policy(policy_id)
+        c = self._claim(policy_id, claim_id)
+        _require(c["status"] in LIVE_STATUSES,
+                 "claim is not live")
+        _require(_now() > c.get("hard_deadline", 0),
+                 "claim hard deadline not reached")
+        _require(c["claimed_amount"] <= p["reserved"],
+                 "reservation underflow")
+        p["reserved"] -= c["claimed_amount"]
+        c["status"] = "EXPIRED"
+        c["payout"] = 0
+        c["rationale"] = ("Expired undetermined past the hard "
+                          "deadline; reservation released, "
+                          "no payout, no denial.")
+        self._save_claim(c)
+        self._save_policy(p)
+        return "EXPIRED"
+
+    @gl.public.write
     def withdraw_pool_remainder(self, policy_id: str) -> int:
         p = self._policy(policy_id)
         _require(_sender() == p["owner"], "only owner")
@@ -620,9 +693,19 @@ class SureClaim(gl.Contract):
                           and _now() <= c.get("denied_at", 0)
                           + APPEAL_WINDOW_SECS),
                      "appeal window blocks remainder")
-        amount = p["pool"] - p["reserved"]
+        # Release earmarks whose appeal window has closed.
+        for claim_id in p["claim_ids"]:
+            c = self._claim(policy_id, claim_id)
+            if (c.get("appeal_earmark", 0) > 0
+                    and _now() > c.get("denied_at", 0)
+                    + APPEAL_WINDOW_SECS):
+                p["appeal_earmarked"] -= c["appeal_earmark"]
+                c["appeal_earmark"] = 0
+                self._save_claim(c)
+        amount = (p["pool"] - p["reserved"]
+                  - p.get("appeal_earmarked", 0))
         _require(amount > 0, "nothing unreserved")
-        p["pool"] = p["reserved"]
+        p["pool"] = p["reserved"] + p.get("appeal_earmarked", 0)
         self._credit(p["owner"], amount)
         self._save_policy(p)
         return amount

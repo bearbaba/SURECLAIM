@@ -294,7 +294,7 @@ def test_deductible_swallows_small(h):
 
 
 @pytest.mark.parametrize("pct,expected", [
-    (100, 7500), (50, 3500), (7, 60), (6, 0), (0, 0),
+    (100, 7500), (50, 3500), (7, 0), (6, 0), (0, 0),  # 7% -> band 5%
 ])
 def test_payout_math(h, pct, expected):
     h.create_scaled(); h.claim()
@@ -382,16 +382,17 @@ def test_validator_covered_disagreement(h):
 
 
 def test_validator_payout_threshold_disagreement(h):
-    # claimed 8000, deductible 500: 7% pays 60, 6% pays 0
+    # claimed 8000, deductible 500: band 10% pays, band 5% pays 0
     h.create_scaled(); h.claim()
     with pytest.raises(sc.gl.vm.UserError):
-        h.adjudicate((verdict(True, 7), verdict(True, 6)))
+        h.adjudicate((verdict(True, 14), verdict(True, 9)))
 
 
 def test_validator_within_tolerance(h):
     h.create_scaled(); h.claim()
-    assert h.adjudicate((verdict(True, 75),
-                         verdict(True, 65))) == "APPROVED"
+    # same canonical band (75) agrees
+    assert h.adjudicate((verdict(True, 79),
+                         verdict(True, 76))) == "APPROVED"
 
 
 def test_adjudicate_twice_blocked(h):
@@ -558,7 +559,7 @@ def test_full_lifecycle_residual_zero(h):
 
 
 def test_protocol(h):
-    assert h.c.get_protocol_version() == "sureclaim-v2"
+    assert h.c.get_protocol_version() == "sureclaim-v3.1"
 
 
 @pytest.mark.parametrize("claimed,pct,ded,expected", [

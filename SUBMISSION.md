@@ -2,7 +2,7 @@
 
 One-liner: Warranty/insurance claims judged by validator consensus over hash-locked evidence, with deductible, cap, reservation and payout kept deterministic.
 
-Description: Sponsor funds a pool with immutable terms/exclusions, deductible and per-claim cap. Filing a claim reserves its clamped amount so live claims can never be drained by sponsor withdrawal. Validators re-fetch hash-locked evidence and re-judge coverage and proven share (claimed amount, deductible and cap are in the prompt), agreeing only within tolerance and on the same side of the payout threshold. Fetch/AI/schema failures are UNDETERMINED and retryable, never denials; one appeal with new evidence after conclusive denial. Duplicate evidence/incidents are rejected across claimants.
+Description: Sponsor funds a pool with immutable terms/exclusions, deductible and per-claim cap. Filing a claim reserves its clamped amount so live claims can never be drained by sponsor withdrawal. Validators re-fetch hash-locked evidence and re-judge coverage and proven share (claimed amount, deductible and cap are in the prompt), agreeing exactly on the canonical 5-point proven band, so validator wobble cannot change the payout. Fetch/AI/schema failures are UNDETERMINED and retryable, never denials; one appeal with new evidence after conclusive denial. Duplicate evidence/incidents are rejected across claimants.
 
-Evidence: GitHub repo, 91 contract tests, Studionet contract + demo transactions in artifacts/evidence-v2.json.
+Evidence: GitHub repo, 109 contract tests, Studionet contract + demo transactions in artifacts/evidence-v31.json.
 Contract: https://explorer-studio.genlayer.com/address/0x650172b2679451612E3976C901fAD61EeaF59992
