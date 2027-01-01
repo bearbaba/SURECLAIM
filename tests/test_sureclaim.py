@@ -32,15 +32,16 @@ TERMS = ("Covers accidental damage to insured laptops including "
 EXCLUSIONS = "Excludes theft, intentional damage, cosmetic scratches."
 # v3.5: evidence documents carry the structured identity fields
 # for the default c1 claim (evt-c1 / asset-c1 / SN-c1 / WEI).
-PAGE = (b"<html><body>Repair invoice: screen replacement total "
-        b"8000 WEI paid. event_id evt-c1 asset_id asset-c1 "
-        b"serial_number SN-c1 unit WEI repair_total 8000 WEI."
-        b"</body></html>")
+PAGE = (b"<html><body>Repair invoice: screen replacement "
+        b"paid in full. SURECLAIM_BEGIN event_id evt-c1 "
+        b"asset_id asset-c1 serial_number SN-c1 unit WEI "
+        b"repair_total 8000 SURECLAIM_END</body></html>")
 PAGE2 = (b"<html><body>Second report: technician confirms "
-         b"accidental screen damage. event_id evt-c1 "
-         b"asset_id asset-c1 serial_number SN-c1 unit WEI "
-         b"repair_total 8000 WEI.</body></html>")
-PIN = "Repair invoice: screen replacement total"
+         b"accidental screen damage. SURECLAIM_BEGIN "
+         b"event_id evt-c1 asset_id asset-c1 "
+         b"serial_number SN-c1 unit WEI repair_total 8000 "
+         b"SURECLAIM_END</body></html>")
+PIN = "Repair invoice: screen replacement paid"
 PIN2 = "Second report: technician confirms accidental"
 HASH = sc._evidence_sha256(sc._visible_excerpt(PAGE.decode()))
 HASH2 = sc._evidence_sha256(sc._visible_excerpt(PAGE2.decode()))
@@ -77,17 +78,19 @@ class Harness:
         stub.set_sender(gl, who, value=value, now=now)
 
     def create(self, pool=POOL, deductible=500, cap=10000,
-               duration=86400 * 30, terms=TERMS, now=T0):
+               duration=86400 * 30, terms=TERMS, now=T0,
+               unit="WEI"):
         # deductible/cap in wei-scale units for readable math: use
         # small numbers against a GEN pool via scaled helper below.
         self.as_user(OWNER, value=pool, now=now)
         return self.c.create_policy("p1", "Laptop cover", terms,
                                     EXCLUSIONS, deductible, cap,
-                                    duration, "WEI")
+                                    duration, unit)
 
-    def create_scaled(self):
+    def create_scaled(self, unit="WEI"):
         # pool 50000, deductible 500, cap 10000 (README example)
-        return self.create(pool=50000, deductible=500, cap=10000)
+        return self.create(pool=50000, deductible=500, cap=10000,
+                           unit=unit)
 
     def claim(self, who=ALICE, claim_id="c1", amount=8000,
               incident=INCIDENT, url=None, pin=PIN, ev_hash=HASH,
@@ -578,7 +581,7 @@ def test_full_lifecycle_residual_zero(h):
 
 
 def test_protocol(h):
-    assert h.c.get_protocol_version() == "sureclaim-v3.8"
+    assert h.c.get_protocol_version() == "sureclaim-v3.9"
 
 
 @pytest.mark.parametrize("claimed,pct,ded,expected", [
