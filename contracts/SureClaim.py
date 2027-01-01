@@ -1,6 +1,6 @@
 # v0.2.16
 # { "Depends": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6" }
-"""SURECLAIM v3.11 - warranty/insurance claim adjudication.
+"""SURECLAIM v3.12 - warranty/insurance claim adjudication.
 
 The sponsor funds a coverage pool and publishes immutable policy terms
 (covered perils, exclusions, deductible, per-claim cap). Identity is
@@ -10,7 +10,7 @@ asset_id, serial_number, unit and integer repair_total, exact-matched
 against the locked claim and policy unit. A single wrong value is a
 conclusive denial with zero payout however the model would judge; a
 missing, duplicate or malformed field is UNDETERMINED with the
-reservation held (v3.11 closed structured document: identity
+reservation held (v3.12 closed structured document: identity
 block, required itemised block summing exactly to repair_total,
 optional metadata block with deterministic invoice_id/date
 formats, and prose outside every block carrying no digits, no
@@ -55,7 +55,7 @@ import json
 import re
 from datetime import datetime, timezone
 
-PROTOCOL = "sureclaim-v3.11"
+PROTOCOL = "sureclaim-v3.12"
 MIN_POOL_WEI = 10000
 MAX_POOL_WEI = 100 * 10 ** 18
 MIN_DURATION_SECS = 86400
@@ -314,11 +314,11 @@ _PROSE_PUNCT = frozenset(" .,;:'\"()-")
 # "Repaired by OEM" was UNDETERMINED).
 _TECHNICAL_ACRONYMS = frozenset(
     "OEM CPU GPU RAM ROM SSD HDD USB LED LCD OLED HDMI "
-    "BIOS IMEI SIM PCB".split())
+    "BIOS IMEI SIM PCB AC IT".split())
 
 
 def _outside_conflict(outside: str) -> str:
-    """v3.11 prose whitelist outside the structured blocks.
+    """v3.12 prose whitelist outside the structured blocks.
 
     Explanatory prose may describe the loss, but it may carry
     no financial data at all: no digit in any script, no
@@ -344,23 +344,31 @@ def _outside_conflict(outside: str) -> str:
                 or low in _OPERATOR_WORDS
                 or low in _CARDINAL_WORDS):
             return "financial word outside block: " + seq
-    # v3.11: a currency declaration written split, with no
-    # digit, is still a unit declaration. Rejoin runs of
+    # v3.11/v3.12: a currency declaration written split, with
+    # no digit, is still a unit declaration. Rejoin runs of
     # single letters separated by dots, hyphens or spaces
     # (U.S.D. / U. S. D. / U S D / d o l l a r s) and reject
-    # when the rejoined form is a currency code or word.
+    # when ANY contiguous substring of the rejoined form is a
+    # currency code or word, so a single letter before or
+    # after ("U.S.D. A technician..." -> USDA, "A U.S.D.")
+    # cannot hide the code inside a longer joined run.
     for run in re.findall(
             r"(?<![A-Za-z])(?:[A-Za-z](?:\.\s?|[- ])){1,}"
             r"[A-Za-z]\.?(?![A-Za-z])", outside):
         joined = "".join(re.findall(r"[A-Za-z]", run))
-        if (joined.upper() in _AMOUNT_UNIT_CODES
-                or joined.casefold() in _CURRENCY_WORDS):
-            return "split currency outside block: " + run.strip()
+        upper = joined.upper()
+        lower = joined.casefold()
+        for start in range(len(joined)):
+            for end in range(start + 3, len(joined) + 1):
+                if (upper[start:end] in _AMOUNT_UNIT_CODES
+                        or lower[start:end] in _CURRENCY_WORDS):
+                    return ("split currency outside block: "
+                            + run.strip())
     return ""
 
 
 def _structured_document(excerpt: str, locked: dict) -> tuple:
-    """Strictly parse the closed structured document (v3.11).
+    """Strictly parse the closed structured document (v3.12).
 
     Returns (fields, inconclusive_detail, mismatched_fields).
 
