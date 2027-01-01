@@ -1,0 +1,125 @@
+{
+  "txs": [
+    {
+      "label": "create_policy",
+      "tx": "0x9eee5c7f2fd4b2ddb899224a2c52c6cc7e007a984b1c454afa2cc59d63f82319",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "file_claim",
+      "tx": "0x4d00958c97ccdef2273f9c2464000d3c0f7049ec002bc27de63b3decd69bcd69",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "adjudicate",
+      "tx": "0x89bb78bb187565b5d5c9a781607d166df1a21908dbf46743a5c4e8ae56b85be4",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "withdraw_claimant",
+      "tx": "0x664c958a90f0fa0f4857f9cf43c9e2d93a468723c95ef075d29bc493445690a2",
+      "exec": "FINISHED_WITH_RETURN"
+    }
+  ],
+  "protocol": "sureclaim-v3.2",
+  "chain": "studionet",
+  "chain_id": 61999,
+  "wallet": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0",
+  "tests": "117 passed",
+  "source_sha256": "0d672aa02cb8ead03277509a4e5c6f136310498b6bc09499fdbaf94b271b69f6",
+  "source_bytes": 32881,
+  "contract": "0x2178515ab7551a58B53241D1cc84D779114F591A",
+  "deploy_tx": "0x4969e2ab6d758f04cdbd56cabd3d6e006f6ad58a6d0a9bfcc1e3a84a834b1614",
+  "explorer": "https://explorer-studio.genlayer.com/address/0x2178515ab7551a58B53241D1cc84D779114F591A",
+  "claim_after_adjudicate": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 0,
+    "appealed": false,
+    "claim_id": "c1",
+    "claimant": "0xfc9ed9c21195177759ff17cf8b89e16c8599401b",
+    "claimed_amount": 80000000000000000,
+    "denied_at": 0,
+    "evidence_history": [
+      {
+        "sha256": "1856526b59cae79ba1d777818d586854204bbbf4f6b9a49d7a850812c932ec6f",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-full.html"
+      }
+    ],
+    "evidence_sha256": "1856526b59cae79ba1d777818d586854204bbbf4f6b9a49d7a850812c932ec6f",
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-full.html",
+    "filed_at": 1798779951,
+    "hard_deadline": 1803963906,
+    "incident": "Laptop fell from desk on Monday, screen cracked across the panel, simulated repair invoice attached for review.",
+    "incident_sha256": "36aab41c8a609500be501c66722ff0f186a24b00efc8604d7e56c3d659a94bb1",
+    "judge_attempts": 0,
+    "next_attempt_at": 0,
+    "payout": 75000000000000000,
+    "pinned_quote": "Repair invoice: screen replacement total",
+    "policy_id": "demo-v32",
+    "proven_percent": 100,
+    "rationale": "An accidental fall from a desk causing screen breakage is a covered peril under the terms, and it does not fall under any exclusion (theft, intentional damage, or cosmetic scratches). The itemised repair invoice totals 8000 credits (5200+1800+600+400), matches the claimed amount, and is marked paid in full, so the full claimed loss is proven.",
+    "reservation_released": true,
+    "status": "APPROVED"
+  },
+  "claim": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 0,
+    "appealed": false,
+    "claim_id": "c1",
+    "claimant": "0xfc9ed9c21195177759ff17cf8b89e16c8599401b",
+    "claimed_amount": 80000000000000000,
+    "denied_at": 0,
+    "evidence_history": [
+      {
+        "sha256": "1856526b59cae79ba1d777818d586854204bbbf4f6b9a49d7a850812c932ec6f",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-full.html"
+      }
+    ],
+    "evidence_sha256": "1856526b59cae79ba1d777818d586854204bbbf4f6b9a49d7a850812c932ec6f",
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-full.html",
+    "filed_at": 1798779951,
+    "hard_deadline": 1803963906,
+    "incident": "Laptop fell from desk on Monday, screen cracked across the panel, simulated repair invoice attached for review.",
+    "incident_sha256": "36aab41c8a609500be501c66722ff0f186a24b00efc8604d7e56c3d659a94bb1",
+    "judge_attempts": 0,
+    "next_attempt_at": 0,
+    "payout": 75000000000000000,
+    "pinned_quote": "Repair invoice: screen replacement total",
+    "policy_id": "demo-v32",
+    "proven_percent": 100,
+    "rationale": "An accidental fall from a desk causing screen breakage is a covered peril under the terms, and it does not fall under any exclusion (theft, intentional damage, or cosmetic scratches). The itemised repair invoice totals 8000 credits (5200+1800+600+400), matches the claimed amount, and is marked paid in full, so the full claimed loss is proven.",
+    "reservation_released": true,
+    "status": "APPROVED"
+  },
+  "policy": {
+    "appeal_earmarked": 0,
+    "claim_ids": [
+      "c1"
+    ],
+    "created_at": 1798779906,
+    "deductible": 5000000000000000,
+    "ends_at": 1801371906,
+    "exclusions": "Excludes theft, intentional damage, cosmetic scratches.",
+    "owner": "0x5ca25dee4373049bc99767ea64644fc97a2b9cf0",
+    "per_claim_cap": 100000000000000000,
+    "policy_id": "demo-v32",
+    "pool": 425000000000000000,
+    "reserved": 0,
+    "terms": "Covers accidental damage to insured laptops including screen breakage, liquid spills and motherboard failure during normal use, with repair invoices as evidence.",
+    "terms_sha256": "580579eaca35b11968ac72010db7075a7a6ae2e3ea97c3632189e926a4c0fa32",
+    "title": "Laptop cover"
+  },
+  "expire_note": "expire paths covered by 117 tests; live expire needs policy end + 30d grace, not waited in demo",
+  "stats": {
+    "claims_created": 1,
+    "conserved": true,
+    "policies_created": 1,
+    "protocol": "sureclaim-v3.2",
+    "residual_wei": 0,
+    "total_credits_wei": 0,
+    "total_deposited_wei": 500000000000000000,
+    "total_held_wei": 425000000000000000,
+    "total_withdrawn_wei": 75000000000000000
+  },
+  "residual_wei": 0
+}
