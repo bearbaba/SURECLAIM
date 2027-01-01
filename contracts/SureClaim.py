@@ -281,29 +281,40 @@ def _judge_nondet(terms, exclusions, incident, claimed, deductible,
     try:
         raw = gl.nondet.exec_prompt(prompt, response_format="json")
         _require(isinstance(raw, dict), "verdict is not an object")
-        _require(set(raw.keys()) == {"covered", "same_event",
-                                     "same_asset", "proven_percent",
-                                     "proven_amount", "unit",
-                                     "reason"},
-                 "verdict schema must be exactly 7 keys")
-        for flag in ("covered", "same_event", "same_asset"):
-            _require(isinstance(raw[flag], bool),
-                     flag + " must be boolean")
+        # Tolerant coercion of model JSON types; decision fields
+        # are still validated deterministically below.
+        def _bool(v):
+            if isinstance(v, bool):
+                return v
+            if isinstance(v, str) and v.strip().lower() in (
+                    "true", "false"):
+                return v.strip().lower() == "true"
+            raise gl.vm.UserError("boolean field malformed")
+        def _int(v):
+            if isinstance(v, bool):
+                raise gl.vm.UserError("integer field malformed")
+            if isinstance(v, float) and v == int(v):
+                return int(v)
+            if isinstance(v, str) and v.strip().lstrip("-").isdigit():
+                return int(v.strip())
+            _require(isinstance(v, int), "integer field malformed")
+            return v
+        raw = {"covered": _bool(raw["covered"]),
+               "same_event": _bool(raw["same_event"]),
+               "same_asset": _bool(raw["same_asset"]),
+               "proven_percent": _int(raw["proven_percent"]),
+               "proven_amount": _int(raw["proven_amount"]),
+               "unit": str(raw["unit"]),
+               "reason": str(raw.get("reason") or "judged")}
         # Single locked unit: any other unit is inconclusive,
         # never a conversion and never a denial.
         _require(_validate_unit(raw["unit"])
                  == locked.get("unit", ""),
                  "verdict unit is not the locked unit")
         pct = raw["proven_percent"]
-        _require(isinstance(pct, int) and not isinstance(pct, bool),
-                 "proven_percent must be an integer")
         _require(0 <= pct <= 100, "proven_percent out of bounds")
-        _require(isinstance(raw["reason"], str)
-                 and len(raw["reason"].strip()) > 0, "reason empty")
+        _require(len(raw["reason"].strip()) > 0, "reason empty")
         amount = raw["proven_amount"]
-        _require(isinstance(amount, int)
-                 and not isinstance(amount, bool),
-                 "proven_amount must be an integer")
         _require(0 <= amount <= claimed,
                  "proven_amount out of bounds")
         same = raw["same_event"] and raw["same_asset"]
