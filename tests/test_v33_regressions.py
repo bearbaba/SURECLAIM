@@ -1,7 +1,10 @@
 """v3.3 P0: event/asset/serial/incident/unit locked at filing;
-appeal keeps the original incident; verdict must confirm
-same_event/same_asset, exact locked unit (no conversion) and a
-proven_amount whose ratio to claimed is invariant with the band."""
+appeal keeps the original incident; exact locked unit (no
+conversion) and a proven_amount whose ratio to claimed is
+invariant with the band. (Identity/unit assertions moved from
+the AI verdict to deterministic document checks in v3.5; the
+wrong-event/asset/unit cases below now use structured
+documents, with the same zero-payout assertions.)"""
 import pytest
 import stub_genlayer as stub
 from test_sureclaim import (Harness, verdict, gl, sc, OWNER, ALICE,
@@ -24,6 +27,19 @@ def appeal(h, llm, page=PAGE2, now=T0 + 200):
     h.as_user(ALICE, now=now)
     return h.c.appeal("p1", "c1", "https://example.com/appeal",
                       "new report", PIN2, HASH2)
+
+
+def structured_page(event="evt-c1", asset="asset-c1",
+                    serial="SN-c1", unit="WEI", total="8000"):
+    text = ("Repair invoice technician confirms accidental "
+            "screen damage. event_id " + event + " asset_id "
+            + asset + " serial_number " + serial + " unit "
+            + unit + " repair_total " + total + " " + unit
+            + " screen replaced and tested.")
+    body = ("<html><body>" + text + "</body></html>").encode()
+    pin = " ".join(text.split()[:5])
+    ev_hash = sc._evidence_sha256(sc._visible_excerpt(body.decode()))
+    return body, pin, ev_hash
 
 
 # 1
@@ -69,8 +85,9 @@ def test_appeal_keeps_original_incident(h):
 
 # 5
 def test_wrong_event_denied_no_payout(h):
-    h.create_scaled(); h.claim()
-    out = h.adjudicate(verdict(True, 75, same_event=False))
+    body, pin, ev_hash = structured_page(event="evt-warehouse-999")
+    h.create_scaled(); h.claim(pin=pin, ev_hash=ev_hash)
+    out = h.adjudicate(verdict(True, 75), page=body)
     assert out == "DENIED"
     assert h.credit(ALICE) == 0
     assert h.get_claim()["payout"] == 0
@@ -79,19 +96,28 @@ def test_wrong_event_denied_no_payout(h):
 # 6
 def test_wrong_asset_denied_no_payout(h):
     denied(h)
-    out = appeal(h, verdict(True, 75, same_asset=False))
+    body, pin, ev_hash = structured_page(asset="asset-other-999",
+                                         serial="SN-999")
+    stub.queue_judgement(gl, body, verdict(True, 75))
+    h.as_user(ALICE, now=T0 + 200)
+    out = h.c.appeal("p1", "c1", "https://example.com/appeal",
+                     "new report", pin, ev_hash)
     assert out == "DENIED"
     assert h.credit(ALICE) == 0
 
 
 # 7
-def test_wrong_unit_undetermined_not_denied(h):
-    h.create_scaled(); h.claim()
-    out = h.adjudicate(verdict(True, 75, unit="USD"))
-    assert out == "UNDETERMINED"
+def test_wrong_unit_denied_no_payout(h):
+    # v3.5: a USD document against a WEI policy is a conclusive
+    # deterministic mismatch (DENIED, appealable with a corrected
+    # document), never a conversion and never a payout.
+    body, pin, ev_hash = structured_page(unit="USD")
+    h.create_scaled(); h.claim(pin=pin, ev_hash=ev_hash)
+    out = h.adjudicate(verdict(True, 75), page=body)
+    assert out == "DENIED"
     assert h.credit(ALICE) == 0
-    assert h.policy()["reserved"] == 8000
-    assert h.get_claim()["status"] == "UNDETERMINED"
+    assert h.policy()["reserved"] == 0
+    assert h.get_claim()["status"] == "DENIED"
 
 
 # 8
@@ -135,11 +161,10 @@ def test_claim_unit_must_match_policy_unit(h):
 
 
 # 12
-def test_consensus_disagreement_same_event_aborts(h):
+def test_consensus_disagreement_coverage_aborts(h):
     h.create_scaled(); h.claim()
     with pytest.raises(sc.gl.vm.UserError):
-        h.adjudicate((verdict(True, 75, same_event=True),
-                      verdict(True, 75, same_event=False)))
+        h.adjudicate((verdict(True, 75), verdict(False, 0)))
     assert h.get_claim()["status"] == "FILED"
     assert h.policy()["reserved"] == 8000
     assert h.credit(ALICE) == 0

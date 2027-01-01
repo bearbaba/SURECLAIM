@@ -30,8 +30,16 @@ TERMS = ("Covers accidental damage to insured laptops including "
          "screen breakage, liquid spills and motherboard failure "
          "during normal use, with repair invoices as evidence.")
 EXCLUSIONS = "Excludes theft, intentional damage, cosmetic scratches."
-PAGE = b"<html><body>Repair invoice: screen replacement total 8000 credits paid.</body></html>"
-PAGE2 = b"<html><body>Second report: technician confirms accidental screen damage.</body></html>"
+# v3.5: evidence documents carry the structured identity fields
+# for the default c1 claim (evt-c1 / asset-c1 / SN-c1 / WEI).
+PAGE = (b"<html><body>Repair invoice: screen replacement total "
+        b"8000 credits paid. event_id evt-c1 asset_id asset-c1 "
+        b"serial_number SN-c1 unit WEI repair_total 8000 WEI."
+        b"</body></html>")
+PAGE2 = (b"<html><body>Second report: technician confirms "
+         b"accidental screen damage. event_id evt-c1 "
+         b"asset_id asset-c1 serial_number SN-c1 unit WEI "
+         b"repair_total 8000 WEI.</body></html>")
 PIN = "Repair invoice: screen replacement total"
 PIN2 = "Second report: technician confirms accidental"
 HASH = sc._evidence_sha256(sc._visible_excerpt(PAGE.decode()))
@@ -43,14 +51,13 @@ INCIDENT_B = ("Coffee spilled into keyboard during meeting, "
 
 
 def verdict(covered=True, pct=75, reason="covered and proven",
-            claimed=8000, same_event=True, same_asset=True,
-            proven_amount=None, unit="WEI"):
+            claimed=8000, proven_amount=None):
+    # v3.5 verdict schema: no identity/unit fields for the AI.
     if proven_amount is None:
         proven_amount = claimed * pct // 100 if covered else 0
-    return {"covered": covered, "same_event": same_event,
-            "same_asset": same_asset, "coverage": covered,
+    return {"covered": covered, "coverage": covered,
             "evidence_sufficient": True,
-            "proven_amount": proven_amount, "unit": unit,
+            "proven_amount": proven_amount,
             "reason": reason}
 
 
@@ -571,7 +578,7 @@ def test_full_lifecycle_residual_zero(h):
 
 
 def test_protocol(h):
-    assert h.c.get_protocol_version() == "sureclaim-v3.4"
+    assert h.c.get_protocol_version() == "sureclaim-v3.5"
 
 
 @pytest.mark.parametrize("claimed,pct,ded,expected", [

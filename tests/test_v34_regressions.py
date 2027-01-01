@@ -1,9 +1,11 @@
 """v3.4 P0: verdict schema is mandatory and exact. Missing/null/
-mistyped same_event, same_asset, coverage, evidence_sufficient,
-proven_amount or unit => UNDETERMINED, never inferred from serial
-substring, never defaulted to the locked unit, never derived from
-a model-declared percent. Identity tokens present only as a
-substring of a longer token (SN-c1 inside SN-c10) are a mismatch."""
+mistyped coverage, evidence_sufficient or proven_amount =>
+UNDETERMINED, never inferred from serial substring, never
+defaulted to the locked unit, never derived from a model-declared
+percent. (v3.5 removed same_event/same_asset/unit from the AI
+schema entirely; identity/unit now come from the structured
+document, so those cases below use structured pages with the
+same zero-payout assertions.)"""
 import pytest
 import stub_genlayer as stub
 from test_sureclaim import (Harness, verdict, gl, sc, ALICE, T0)
@@ -21,10 +23,16 @@ def page(text):
     return body, pin, ev_hash
 
 
-SERIAL_PAGE = ("Repair invoice serial SN-c1 screen replacement "
-               "total 8000 WEI paid by owner.")
-USD_PAGE = ("Repair invoice serial SN-c1 screen replacement "
-            "total 8000 USD paid by owner.")
+SERIAL_PAGE = ("Repair invoice technician confirms accidental "
+               "screen damage. event_id evt-c1 asset_id asset-c1 "
+               "serial_number SN-c1 unit WEI repair_total 8000 "
+               "WEI screen replaced and tested working.")
+USD_PAGE = ("Repair invoice technician confirms accidental "
+            "screen damage. event_id evt-c1 asset_id asset-c1 "
+            "serial_number SN-c1 unit USD repair_total 8000 "
+            "USD screen replaced and tested working.")
+WRONG_EVENT_PAGE = SERIAL_PAGE.replace("evt-c1", "evt-other-999")
+WRONG_ASSET_PAGE = SERIAL_PAGE.replace("asset-c1", "asset-other")
 SUBSTRING_PAGE = ("Repair invoice serial SN-c10 screen replacement "
                   "total 8000 WEI paid by owner.")
 
@@ -55,8 +63,8 @@ def test_minimal_schema_undetermined(h):
 
 # 2-8: each mandatory field missing/null => UNDETERMINED
 @pytest.mark.parametrize("field", [
-    "same_event", "same_asset", "coverage", "evidence_sufficient",
-    "proven_amount", "unit", "covered", "reason"])
+    "coverage", "evidence_sufficient", "proven_amount",
+    "covered", "reason"])
 def test_missing_field_undetermined(h, field):
     v = full()
     del v[field]
@@ -64,17 +72,16 @@ def test_missing_field_undetermined(h, field):
 
 
 @pytest.mark.parametrize("field", [
-    "same_event", "same_asset", "coverage", "evidence_sufficient",
-    "proven_amount", "unit"])
+    "coverage", "evidence_sufficient", "proven_amount",
+    "covered", "reason"])
 def test_null_field_undetermined(h, field):
     assert run(h, full(**{field: None})) == "UNDETERMINED"
 
 
-# 9: USD invoice, unit omitted -> not defaulted to locked WEI
-def test_usd_invoice_missing_unit_undetermined(h):
-    v = full()
-    del v["unit"]
-    assert run(h, v, USD_PAGE) == "UNDETERMINED"
+# 9: USD document -> unit comes from the document, never
+# defaulted to the locked WEI; conclusive denial, zero payout
+def test_usd_document_denied_not_defaulted(h):
+    assert run(h, full(), USD_PAGE) == "DENIED"
 
 
 # 10: serial only as substring of SN-c10, minimal schema
@@ -83,7 +90,7 @@ def test_serial_substring_minimal_undetermined(h):
     assert run(h, llm, SUBSTRING_PAGE) == "UNDETERMINED"
 
 
-# 11: serial substring even with full schema asserting same_asset
+# 11: serial only as substring, no structured fields
 def test_serial_substring_full_schema_no_payout(h):
     assert run(h, full(), SUBSTRING_PAGE) in ("DENIED", "UNDETERMINED")
 
@@ -100,7 +107,7 @@ def test_string_proven_amount_undetermined(h):
 
 # 14: mistyped boolean rejected
 def test_string_boolean_undetermined(h):
-    assert run(h, full(same_event="true")) == "UNDETERMINED"
+    assert run(h, full(coverage="true")) == "UNDETERMINED"
 
 
 # 15: inconsistent coverage vs covered => UNDETERMINED
@@ -110,18 +117,16 @@ def test_inconsistent_coverage_undetermined(h):
 
 # 16: wrong event / asset conclusive denial, no payout
 def test_wrong_event_denied(h):
-    assert run(h, full(covered=False, same_event=False,
-                       proven_amount=0)) == "DENIED"
+    assert run(h, full(), WRONG_EVENT_PAGE) == "DENIED"
 
 
 def test_wrong_asset_denied(h):
-    assert run(h, full(covered=False, same_asset=False,
-                       proven_amount=0)) == "DENIED"
+    assert run(h, full(), WRONG_ASSET_PAGE) == "DENIED"
 
 
-# 17: explicit wrong unit => UNDETERMINED, reservation held
-def test_wrong_unit_undetermined(h):
-    assert run(h, full(unit="USD"), USD_PAGE) == "UNDETERMINED"
+# 17: explicit wrong document unit => DENIED, zero payout
+def test_wrong_unit_denied(h):
+    assert run(h, full(), USD_PAGE) == "DENIED"
 
 
 # 18: correct full schema approves exact amount-derived payout
@@ -135,6 +140,7 @@ def test_correct_full_schema_approved(h):
 def test_prompt_demands_full_schema(h):
     run(h, full())
     prompt = gl.nondet.llm_prompts[-1]
-    for field in ("same_event", "same_asset", "coverage",
-                  "evidence_sufficient", "proven_amount", "unit"):
+    for field in ("coverage", "evidence_sufficient",
+                  "proven_amount", "repair_total"):
         assert field in prompt
+    assert '"same_event"' not in prompt
