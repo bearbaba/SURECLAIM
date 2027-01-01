@@ -48,7 +48,8 @@ def verdict(covered=True, pct=75, reason="covered and proven",
     if proven_amount is None:
         proven_amount = claimed * pct // 100 if covered else 0
     return {"covered": covered, "same_event": same_event,
-            "same_asset": same_asset, "proven_percent": pct,
+            "same_asset": same_asset, "coverage": covered,
+            "evidence_sufficient": True,
             "proven_amount": proven_amount, "unit": unit,
             "reason": reason}
 
@@ -570,7 +571,7 @@ def test_full_lifecycle_residual_zero(h):
 
 
 def test_protocol(h):
-    assert h.c.get_protocol_version() == "sureclaim-v3.3"
+    assert h.c.get_protocol_version() == "sureclaim-v3.4"
 
 
 @pytest.mark.parametrize("claimed,pct,ded,expected", [
