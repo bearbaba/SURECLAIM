@@ -42,8 +42,15 @@ INCIDENT_B = ("Coffee spilled into keyboard during meeting, "
               "motherboard shorted, service centre report attached.")
 
 
-def verdict(covered=True, pct=75, reason="covered and proven"):
-    return {"covered": covered, "proven_percent": pct, "reason": reason}
+def verdict(covered=True, pct=75, reason="covered and proven",
+            claimed=8000, same_event=True, same_asset=True,
+            proven_amount=None, unit="WEI"):
+    if proven_amount is None:
+        proven_amount = claimed * pct // 100 if covered else 0
+    return {"covered": covered, "same_event": same_event,
+            "same_asset": same_asset, "proven_percent": pct,
+            "proven_amount": proven_amount, "unit": unit,
+            "reason": reason}
 
 
 class Harness:
@@ -68,7 +75,7 @@ class Harness:
         self.as_user(OWNER, value=pool, now=now)
         return self.c.create_policy("p1", "Laptop cover", terms,
                                     EXCLUSIONS, deductible, cap,
-                                    duration)
+                                    duration, "WEI")
 
     def create_scaled(self):
         # pool 50000, deductible 500, cap 10000 (README example)
@@ -76,11 +83,15 @@ class Harness:
 
     def claim(self, who=ALICE, claim_id="c1", amount=8000,
               incident=INCIDENT, url=None, pin=PIN, ev_hash=HASH,
-              now=T0 + 10):
+              now=T0 + 10, event_id=None, asset_id=None,
+              serial_number=None, unit="WEI"):
         self.as_user(who, now=now)
         return self.c.file_claim(
             "p1", claim_id, amount, incident,
-            url or ("https://example.com/" + claim_id), pin, ev_hash)
+            url or ("https://example.com/" + claim_id), pin, ev_hash,
+            event_id or ("evt-" + claim_id),
+            asset_id or ("asset-" + claim_id),
+            serial_number or ("SN-" + claim_id), unit)
 
     def adjudicate(self, llm, page=PAGE, claim_id="c1", now=T0 + 100):
         stub.queue_judgement(gl, page, llm)
@@ -140,7 +151,7 @@ def test_now_missing_reverts(h):
     gl.message.value = 50000
     with pytest.raises(sc.gl.vm.UserError):
         h.c.create_policy("p9", "x", TERMS, EXCLUSIONS, 500, 10000,
-                          86400)
+                          86400, "WEI")
 
 
 @pytest.mark.parametrize("bad", ["nope", "", "2027-13-40"])
@@ -289,7 +300,7 @@ def test_excluded_denied(h):
 
 def test_deductible_swallows_small(h):
     h.create_scaled(); h.claim(amount=400)
-    assert h.adjudicate(verdict(True, 100)) == "DENIED"
+    assert h.adjudicate(verdict(True, 100, claimed=400)) == "DENIED"
     assert h.credit(ALICE) == 0
 
 
@@ -559,7 +570,7 @@ def test_full_lifecycle_residual_zero(h):
 
 
 def test_protocol(h):
-    assert h.c.get_protocol_version() == "sureclaim-v3.2"
+    assert h.c.get_protocol_version() == "sureclaim-v3.3"
 
 
 @pytest.mark.parametrize("claimed,pct,ded,expected", [

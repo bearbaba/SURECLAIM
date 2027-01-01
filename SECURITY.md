@@ -26,8 +26,12 @@
 4. **UNDETERMINED locks pool forever** — live claims now have a hard deadline (policy end + 30 days, extended past appeal windows); after it anyone can expire the claim, releasing the reservation with no payout and no denial.
 Regression tests: `tests/test_v31_regressions.py` (failed before, pass after; 109 total).
 
-## P0 fixes in v3.2
+## P0 fixes in v3.3
 
 - Appeal retry after the claim hard deadline is blocked; expire releases the reservation.
 - Reservation/earmark released exactly once on settle, appeal, expire and remainder paths (`reservation_released` guard, reset on appeal re-reserve).
 - 8 regressions (117 tests). Simulated itemised invoices in docs/invoice-full.html and docs/invoice-appeal.html.
+
+## v3.3 locked identity and unit
+
+`event_id`, `asset_id`, `serial_number`, original incident and the single policy `unit` are locked at filing; appeal keeps the original incident (note stored separately). The verdict must confirm `same_event`/`same_asset`, return `proven_amount` in the exact locked unit (no conversion; wrong unit is UNDETERMINED, never a denial), and the proven_amount/claimed ratio must match the proven_percent band. Wrong event/asset denies with zero payout. Event and asset/serial are single-use per policy.
