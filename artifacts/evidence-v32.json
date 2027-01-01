@@ -34,6 +34,46 @@
       "label": "appeal_c2",
       "tx": "0x69937d8552373680cd9d5c67af6458a220df798bc2543e6df2fbcdf727444281",
       "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "file_claim_c3_theft",
+      "tx": "0xbc25e1cf7ecd1f55518b11023086687984e7cb82affc5009b14fd1dd9490e2a6",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "adjudicate_c3",
+      "tx": "0x38b80aeb70ab8fdc97e3ac7d367d135853d1a9e67f6baa012705368a743b2d45",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "appeal_c3",
+      "tx": "0x94b7236c26b59530ab74ef18e43cf87ecb819a63bbc07609ca685a779bf76828",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "create_policy_scaled",
+      "tx": "0xa44ee9578f5b349a69b9ad00b052ed34125020e38000621efffff56aa54a8b97",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "file_claim_c4",
+      "tx": "0xc2d92c0836acdfcff048d9ae6e94c294fa790c626f686cb5bdc25ecb52adadfd",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "adjudicate_c4",
+      "tx": "0x1f30fadb6d0a6e3f4a31ff1bb9924252ec4e52b958ea0854aae57cdb7908b5bd",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "appeal_c4",
+      "tx": "0x3c0c68b6fbd67a3b3fbecf7854b786ed68c5253229bb9ecb2ab3374b054c11ce",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "withdraw_claimant_c4",
+      "tx": "0xc36a8e763540e6f8a15d4b9a6820f4b9e2932349a915e0fd91d02ad26765f160",
+      "exec": "FINISHED_WITH_RETURN"
     }
   ],
   "protocol": "sureclaim-v3.2",
@@ -110,7 +150,8 @@
     "appeal_earmarked": 0,
     "claim_ids": [
       "c1",
-      "c2"
+      "c2",
+      "c3"
     ],
     "created_at": 1798779906,
     "deductible": 5000000000000000,
@@ -127,15 +168,15 @@
   },
   "expire_note": "expire paths covered by 117 tests; live expire needs policy end + 30d grace, not waited in demo",
   "stats": {
-    "claims_created": 2,
+    "claims_created": 4,
     "conserved": true,
-    "policies_created": 1,
+    "policies_created": 2,
     "protocol": "sureclaim-v3.2",
     "residual_wei": 0,
     "total_credits_wei": 0,
-    "total_deposited_wei": 500000000000000000,
-    "total_held_wei": 425000000000000000,
-    "total_withdrawn_wei": 75000000000000000
+    "total_deposited_wei": 500000000000050000,
+    "total_held_wei": 425000000000042500,
+    "total_withdrawn_wei": 75000000000007500
   },
   "residual_wei": 0,
   "claim_c2_after_adjudicate": {
@@ -201,5 +242,151 @@
     "rationale": "The incident describes a theft, which is explicitly excluded. The appeal note and evidence attempting to recharacterize it as a liquid spill are contradictory and cannot override the initial theft claim.",
     "reservation_released": true,
     "status": "DENIED"
+  },
+  "claim_c3_after_adjudicate": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 80000000000000000,
+    "appealed": false,
+    "claim_id": "c3",
+    "claimant": "0xdcf1f20650535aadaa12b14e07dfbf1e62e7ba2c",
+    "claimed_amount": 80000000000000000,
+    "denied_at": 1798780419,
+    "evidence_history": [
+      {
+        "sha256": "026f3a6047961bfef44214e9ebf6679039849e202ccb1bc778b590301bfc2136",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-vague.html"
+      }
+    ],
+    "evidence_sha256": "026f3a6047961bfef44214e9ebf6679039849e202ccb1bc778b590301bfc2136",
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-vague.html",
+    "filed_at": 1798780368,
+    "hard_deadline": 1803964419,
+    "incident": "Laptop fell from desk, screen cracked, repair note attached for review.",
+    "incident_sha256": "a381e2b8ba9d3590eb00aa6aec1cfca38dcd8b7dceace76607fa5a26cbd1c6a4",
+    "judge_attempts": 0,
+    "next_attempt_at": 0,
+    "payout": 0,
+    "pinned_quote": "Repair note: laptop not working",
+    "policy_id": "demo-v32",
+    "proven_percent": 0,
+    "rationale": "An accidental drop causing a cracked screen is covered under the policy terms and not excluded. However, the submitted repair note lacks itemisation, a stated cause, and a technician signature, and is marked as simulated with an unsubstantiated amount in credits, so 0% of the claimed loss is proven.",
+    "reservation_released": true,
+    "status": "DENIED"
+  },
+  "claim_c3": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 0,
+    "appealed": true,
+    "claim_id": "c3",
+    "claimant": "0xdcf1f20650535aadaa12b14e07dfbf1e62e7ba2c",
+    "claimed_amount": 80000000000000000,
+    "denied_at": 1798780419,
+    "evidence_history": [
+      {
+        "sha256": "026f3a6047961bfef44214e9ebf6679039849e202ccb1bc778b590301bfc2136",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-vague.html"
+      },
+      {
+        "sha256": "355c21e5d69593953218d70de18b69cf5a965b663a65d92893b511bbf109ac22",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-strong.html"
+      }
+    ],
+    "evidence_sha256": "355c21e5d69593953218d70de18b69cf5a965b663a65d92893b511bbf109ac22",
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-strong.html",
+    "filed_at": 1798780368,
+    "hard_deadline": 1803964419,
+    "incident": "Laptop fell from desk, screen cracked, repair note attached for review. Appeal note: itemised invoice accidental drop screen replacement",
+    "incident_sha256": "a381e2b8ba9d3590eb00aa6aec1cfca38dcd8b7dceace76607fa5a26cbd1c6a4",
+    "judge_attempts": 0,
+    "next_attempt_at": 0,
+    "payout": 0,
+    "pinned_quote": "Itemised invoice: accidental drop cracked screen",
+    "policy_id": "demo-v32",
+    "proven_percent": 0,
+    "rationale": "The fall and screen breakage are covered accidental damage, but the provided invoice only documents a small repair cost far below the claimed loss, so no loss amount is proven.",
+    "reservation_released": true,
+    "status": "DENIED"
+  },
+  "claim_c4_after_adjudicate": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 8000,
+    "appealed": false,
+    "claim_id": "c4",
+    "claimant": "0x6a026ecd7e1f33d7dbd359fb320e8fdda85d2590",
+    "claimed_amount": 8000,
+    "denied_at": 1798780729,
+    "evidence_history": [
+      {
+        "sha256": "026f3a6047961bfef44214e9ebf6679039849e202ccb1bc778b590301bfc2136",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-vague.html"
+      }
+    ],
+    "evidence_sha256": "026f3a6047961bfef44214e9ebf6679039849e202ccb1bc778b590301bfc2136",
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-vague.html",
+    "filed_at": 1798780664,
+    "hard_deadline": 1803964729,
+    "incident": "Coffee spilled into keyboard during meeting, motherboard shorted, repair note attached.",
+    "incident_sha256": "97512a0e3f955d39d3a62d97a52b9b97bf9ff68d9c20071ed108caf97700c604",
+    "judge_attempts": 0,
+    "next_attempt_at": 0,
+    "payout": 0,
+    "pinned_quote": "Repair note: laptop not working",
+    "policy_id": "demo-v32b",
+    "proven_percent": 0,
+    "rationale": "While the incident is covered, the evidence is an unsigned, non-itemized note that fails to prove the loss amount or the cause of damage.",
+    "reservation_released": true,
+    "status": "DENIED"
+  },
+  "claim_c4": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 0,
+    "appealed": true,
+    "claim_id": "c4",
+    "claimant": "0x6a026ecd7e1f33d7dbd359fb320e8fdda85d2590",
+    "claimed_amount": 8000,
+    "denied_at": 1798780729,
+    "evidence_history": [
+      {
+        "sha256": "026f3a6047961bfef44214e9ebf6679039849e202ccb1bc778b590301bfc2136",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-vague.html"
+      },
+      {
+        "sha256": "355c21e5d69593953218d70de18b69cf5a965b663a65d92893b511bbf109ac22",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-strong.html"
+      }
+    ],
+    "evidence_sha256": "355c21e5d69593953218d70de18b69cf5a965b663a65d92893b511bbf109ac22",
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-strong.html",
+    "filed_at": 1798780664,
+    "hard_deadline": 1803964729,
+    "incident": "Coffee spilled into keyboard during meeting, motherboard shorted, repair note attached. Appeal note: itemised invoice accidental drop screen replacement motherboard keyboard tested",
+    "incident_sha256": "97512a0e3f955d39d3a62d97a52b9b97bf9ff68d9c20071ed108caf97700c604",
+    "judge_attempts": 0,
+    "next_attempt_at": 0,
+    "payout": 7500,
+    "pinned_quote": "Itemised invoice: accidental drop cracked screen",
+    "policy_id": "demo-v32b",
+    "proven_percent": 100,
+    "rationale": "The incident involves accidental liquid spill and screen breakage, both covered under the terms, and the invoice documents a loss equal to the claimed amount.",
+    "reservation_released": true,
+    "status": "APPROVED"
+  },
+  "policy_scaled": {
+    "appeal_earmarked": 0,
+    "claim_ids": [
+      "c4"
+    ],
+    "created_at": 1798780601,
+    "deductible": 500,
+    "ends_at": 1801372601,
+    "exclusions": "Excludes theft, intentional damage, cosmetic scratches.",
+    "owner": "0x5ca25dee4373049bc99767ea64644fc97a2b9cf0",
+    "per_claim_cap": 10000,
+    "policy_id": "demo-v32b",
+    "pool": 42500,
+    "reserved": 0,
+    "terms": "Covers accidental damage to insured laptops including screen breakage, liquid spills and motherboard failure during normal use, with repair invoices as evidence.",
+    "terms_sha256": "580579eaca35b11968ac72010db7075a7a6ae2e3ea97c3632189e926a4c0fa32",
+    "title": "Laptop cover scaled"
   }
 }
