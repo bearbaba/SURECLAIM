@@ -342,14 +342,14 @@ def test_evidence_mismatch_not_denied(h):
 
 @pytest.mark.parametrize("llm", [
     Exception("ai down"),
-    {"covered": True, "proven_percent": 75},
-    {"covered": True, "proven_percent": 75, "reason": "x",
-     "payout": 9999},
+    {"proven_percent": 75, "reason": "x"},
+    {"covered": True, "proven_percent": "abc", "reason": "x"},
     {"covered": "yes", "proven_percent": 75, "reason": "x"},
     {"covered": True, "proven_percent": True, "reason": "x"},
     {"covered": True, "proven_percent": 75.5, "reason": "x"},
     {"covered": True, "proven_percent": 101, "reason": "x"},
-    {"covered": True, "proven_percent": 75, "reason": ""},
+    {"covered": True, "proven_percent": 75, "reason": "x",
+     "proven_amount": 99999, "unit": "WEI"},
 ])
 def test_ai_or_schema_error_undetermined(h, llm):
     h.create_scaled(); h.claim()
