@@ -1,6 +1,6 @@
 # v0.2.16
 # { "Depends": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6" }
-"""SURECLAIM v3.10 - warranty/insurance claim adjudication.
+"""SURECLAIM v3.11 - warranty/insurance claim adjudication.
 
 The sponsor funds a coverage pool and publishes immutable policy terms
 (covered perils, exclusions, deductible, per-claim cap). Identity is
@@ -10,7 +10,7 @@ asset_id, serial_number, unit and integer repair_total, exact-matched
 against the locked claim and policy unit. A single wrong value is a
 conclusive denial with zero payout however the model would judge; a
 missing, duplicate or malformed field is UNDETERMINED with the
-reservation held (v3.10 closed structured document: identity
+reservation held (v3.11 closed structured document: identity
 block, required itemised block summing exactly to repair_total,
 optional metadata block with deterministic invoice_id/date
 formats, and prose outside every block carrying no digits, no
@@ -55,7 +55,7 @@ import json
 import re
 from datetime import datetime, timezone
 
-PROTOCOL = "sureclaim-v3.10"
+PROTOCOL = "sureclaim-v3.11"
 MIN_POOL_WEI = 10000
 MAX_POOL_WEI = 100 * 10 ** 18
 MIN_DURATION_SECS = 86400
@@ -309,10 +309,16 @@ _CARDINAL_WORDS = frozenset(
 # operator symbols and every other character are financial
 # data by construction and belong in a structured block.
 _PROSE_PUNCT = frozenset(" .,;:'\"()-")
+# Repair-domain technical acronyms that are not financial
+# data; exact uppercase tokens only (v3.11 false positive:
+# "Repaired by OEM" was UNDETERMINED).
+_TECHNICAL_ACRONYMS = frozenset(
+    "OEM CPU GPU RAM ROM SSD HDD USB LED LCD OLED HDMI "
+    "BIOS IMEI SIM PCB".split())
 
 
 def _outside_conflict(outside: str) -> str:
-    """v3.10 prose whitelist outside the structured blocks.
+    """v3.11 prose whitelist outside the structured blocks.
 
     Explanatory prose may describe the loss, but it may carry
     no financial data at all: no digit in any script, no
@@ -330,17 +336,31 @@ def _outside_conflict(outside: str) -> str:
             return "financial symbol outside block: " + ch
     for seq in re.findall(r"[A-Za-z]+", outside):
         low = seq.casefold()
+        if seq in _TECHNICAL_ACRONYMS:
+            continue
         if ((seq.isupper() and 2 <= len(seq) <= 4)
                 or seq.upper() in _AMOUNT_UNIT_CODES
                 or low in _CURRENCY_WORDS
                 or low in _OPERATOR_WORDS
                 or low in _CARDINAL_WORDS):
             return "financial word outside block: " + seq
+    # v3.11: a currency declaration written split, with no
+    # digit, is still a unit declaration. Rejoin runs of
+    # single letters separated by dots, hyphens or spaces
+    # (U.S.D. / U. S. D. / U S D / d o l l a r s) and reject
+    # when the rejoined form is a currency code or word.
+    for run in re.findall(
+            r"(?<![A-Za-z])(?:[A-Za-z](?:\.\s?|[- ])){1,}"
+            r"[A-Za-z]\.?(?![A-Za-z])", outside):
+        joined = "".join(re.findall(r"[A-Za-z]", run))
+        if (joined.upper() in _AMOUNT_UNIT_CODES
+                or joined.casefold() in _CURRENCY_WORDS):
+            return "split currency outside block: " + run.strip()
     return ""
 
 
 def _structured_document(excerpt: str, locked: dict) -> tuple:
-    """Strictly parse the closed structured document (v3.10).
+    """Strictly parse the closed structured document (v3.11).
 
     Returns (fields, inconclusive_detail, mismatched_fields).
 
@@ -459,8 +479,13 @@ def _structured_document(excerpt: str, locked: dict) -> tuple:
         invoice_id, issued_date = meta_match.groups()
         year, month, day = (int(part)
                             for part in issued_date.split("-"))
+        # Real calendar date, leap years included (v3.11:
+        # 2027-02-31 was approved under a 1-31 day bound).
+        month_days = (31, 29 if year % 4 == 0 and (
+            year % 100 != 0 or year % 400 == 0) else 28,
+            31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
         if not (2000 <= year <= 2100 and 1 <= month <= 12
-                and 1 <= day <= 31):
+                and 1 <= day <= month_days[month - 1]):
             return {}, "invalid issued_date", []
         fields["invoice_id"] = invoice_id
         fields["issued_date"] = issued_date
