@@ -583,7 +583,7 @@ def test_full_lifecycle_residual_zero(h):
 
 
 def test_protocol(h):
-    assert h.c.get_protocol_version() == "sureclaim-v3.10"
+    assert h.c.get_protocol_version() == "sureclaim-v3.11"
 
 
 @pytest.mark.parametrize("claimed,pct,ded,expected", [
