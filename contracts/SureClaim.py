@@ -336,8 +336,10 @@ def _judge_nondet(terms, exclusions, incident, claimed, deductible,
                 "proven_percent": pct, "proven_amount": amount,
                 "unit": locked.get("unit", ""),
                 "reason": _clean(raw["reason"], MAX_REASON)}
-    except Exception:
-        return _inconclusive("AI_ERROR", "model or schema failure")
+    except Exception as exc:
+        return _inconclusive(
+            "AI_ERROR",
+            ("model or schema failure: " + str(exc))[:200])
 
 
 def _payout(claimed: int, proven_percent: int, deductible: int) -> int:

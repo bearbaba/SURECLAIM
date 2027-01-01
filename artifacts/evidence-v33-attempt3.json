@@ -1,0 +1,101 @@
+{
+  "txs": [
+    {
+      "label": "create_policy",
+      "tx": "0xe681631f4082b14530083d8b58b3f7f5f66bd108d742557017d631026a23633a",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "file_claim_c1",
+      "tx": "0xa2cbb4394328153bd1689a58f0855055802c8d8b7817cabf125c0e887c1d59f0",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "adjudicate_c1",
+      "tx": "0xf570b05dbbccf4a99146d8f43be3476784e941489829ea454f7d4095581d58b1",
+      "exec": "FINISHED_WITH_RETURN"
+    }
+  ],
+  "protocol": "sureclaim-v3.3",
+  "chain": "studionet",
+  "chain_id": 61999,
+  "wallet": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0",
+  "tests": "129 passed",
+  "source_sha256": "388daea08d26b7849a099637476e6d3c69805351577c1917456b87c7f422dbcf",
+  "source_bytes": 38264,
+  "contract": "0x0b827Ee629c5f9C6Ab83583493A33c29D4bF0Eae",
+  "deploy_tx": "0x4c8d9f3147691bfb513bbe3fac706f230ca657be05dff534b94bd1c7b0a1a3e3",
+  "explorer": "https://explorer-studio.genlayer.com/address/0x0b827Ee629c5f9C6Ab83583493A33c29D4bF0Eae",
+  "claim_c1_after_adjudicate": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 0,
+    "appeal_note": "",
+    "appealed": false,
+    "asset_id": "laptop-sim-001",
+    "claim_id": "c1",
+    "claimant": "0xfc9ed9c21195177759ff17cf8b89e16c8599401b",
+    "claimed_amount": 8000,
+    "denied_at": 0,
+    "event_id": "evt-fall-001",
+    "evidence_history": [
+      {
+        "sha256": "026f3a6047961bfef44214e9ebf6679039849e202ccb1bc778b590301bfc2136",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-vague.html"
+      }
+    ],
+    "evidence_sha256": "026f3a6047961bfef44214e9ebf6679039849e202ccb1bc778b590301bfc2136",
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-vague.html",
+    "filed_at": 1798783588,
+    "hard_deadline": 1803967536,
+    "incident": "Laptop fell from desk on Monday, screen cracked across the panel, repair shop invoice attached for review.",
+    "incident_sha256": "647bb4f969c9de89f6cca163356ae9b5eaac14cdabf9eaf56c9d722826fb1510",
+    "judge_attempts": 1,
+    "next_attempt_at": 1798784229,
+    "original_incident": "Laptop fell from desk on Monday, screen cracked across the panel, repair shop invoice attached for review.",
+    "payout": 0,
+    "pinned_quote": "Repair note: laptop not working",
+    "policy_id": "demo-v33",
+    "proven_amount": 0,
+    "proven_percent": -1,
+    "rationale": "Inconclusive (AI_ERROR: model or schema failure); not denied, retryable, reservation held.",
+    "serial_number": "SIM-001",
+    "status": "UNDETERMINED",
+    "unit": "CREDITS"
+  },
+  "claim_c1": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 0,
+    "appeal_note": "",
+    "appealed": false,
+    "asset_id": "laptop-sim-001",
+    "claim_id": "c1",
+    "claimant": "0xfc9ed9c21195177759ff17cf8b89e16c8599401b",
+    "claimed_amount": 8000,
+    "denied_at": 0,
+    "event_id": "evt-fall-001",
+    "evidence_history": [
+      {
+        "sha256": "026f3a6047961bfef44214e9ebf6679039849e202ccb1bc778b590301bfc2136",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-vague.html"
+      }
+    ],
+    "evidence_sha256": "026f3a6047961bfef44214e9ebf6679039849e202ccb1bc778b590301bfc2136",
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-vague.html",
+    "filed_at": 1798783588,
+    "hard_deadline": 1803967536,
+    "incident": "Laptop fell from desk on Monday, screen cracked across the panel, repair shop invoice attached for review.",
+    "incident_sha256": "647bb4f969c9de89f6cca163356ae9b5eaac14cdabf9eaf56c9d722826fb1510",
+    "judge_attempts": 1,
+    "next_attempt_at": 1798784229,
+    "original_incident": "Laptop fell from desk on Monday, screen cracked across the panel, repair shop invoice attached for review.",
+    "payout": 0,
+    "pinned_quote": "Repair note: laptop not working",
+    "policy_id": "demo-v33",
+    "proven_amount": 0,
+    "proven_percent": -1,
+    "rationale": "Inconclusive (AI_ERROR: model or schema failure); not denied, retryable, reservation held.",
+    "serial_number": "SIM-001",
+    "status": "UNDETERMINED",
+    "unit": "CREDITS"
+  }
+}
