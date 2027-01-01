@@ -19,6 +19,21 @@
       "label": "withdraw_claimant",
       "tx": "0x664c958a90f0fa0f4857f9cf43c9e2d93a468723c95ef075d29bc493445690a2",
       "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "file_claim_c2_theft",
+      "tx": "0xf4bac20c4180d2e4d46861588e790500305ea7517d262f9f259e2908a5caa4f4",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "adjudicate_c2",
+      "tx": "0xa261e9934973ffd36d7b163f7712246bbdc22f18848f7f6b472865582217838c",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "appeal_c2",
+      "tx": "0x69937d8552373680cd9d5c67af6458a220df798bc2543e6df2fbcdf727444281",
+      "exec": "FINISHED_WITH_RETURN"
     }
   ],
   "protocol": "sureclaim-v3.2",
@@ -94,7 +109,8 @@
   "policy": {
     "appeal_earmarked": 0,
     "claim_ids": [
-      "c1"
+      "c1",
+      "c2"
     ],
     "created_at": 1798779906,
     "deductible": 5000000000000000,
@@ -111,7 +127,7 @@
   },
   "expire_note": "expire paths covered by 117 tests; live expire needs policy end + 30d grace, not waited in demo",
   "stats": {
-    "claims_created": 1,
+    "claims_created": 2,
     "conserved": true,
     "policies_created": 1,
     "protocol": "sureclaim-v3.2",
@@ -121,5 +137,69 @@
     "total_held_wei": 425000000000000000,
     "total_withdrawn_wei": 75000000000000000
   },
-  "residual_wei": 0
+  "residual_wei": 0,
+  "claim_c2_after_adjudicate": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 80000000000000000,
+    "appealed": false,
+    "claim_id": "c2",
+    "claimant": "0xfc9ed9c21195177759ff17cf8b89e16c8599401b",
+    "claimed_amount": 80000000000000000,
+    "denied_at": 1798780211,
+    "evidence_history": [
+      {
+        "sha256": "55e4325acd88b09e7d9424ad803bf6702c6c42883a3f0b34631d19944399c7b7",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-theft.html"
+      }
+    ],
+    "evidence_sha256": "55e4325acd88b09e7d9424ad803bf6702c6c42883a3f0b34631d19944399c7b7",
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-theft.html",
+    "filed_at": 1798780165,
+    "hard_deadline": 1803964211,
+    "incident": "Laptop stolen from car overnight, replacement requested after theft, police report attached.",
+    "incident_sha256": "7593f7f1c94942cbe4eb63c69ef72f40add7072ac7c48183fb333a8ffaa48a86",
+    "judge_attempts": 0,
+    "next_attempt_at": 0,
+    "payout": 0,
+    "pinned_quote": "Theft report: laptop stolen from car",
+    "policy_id": "demo-v32",
+    "proven_percent": 0,
+    "rationale": "The claim involves theft of the laptop, which is explicitly excluded under the policy terms, and no repair invoice for accidental damage was provided.",
+    "reservation_released": true,
+    "status": "DENIED"
+  },
+  "claim_c2": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 0,
+    "appealed": true,
+    "claim_id": "c2",
+    "claimant": "0xfc9ed9c21195177759ff17cf8b89e16c8599401b",
+    "claimed_amount": 80000000000000000,
+    "denied_at": 1798780211,
+    "evidence_history": [
+      {
+        "sha256": "55e4325acd88b09e7d9424ad803bf6702c6c42883a3f0b34631d19944399c7b7",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-theft.html"
+      },
+      {
+        "sha256": "e2d6d06c2ad8234a826877cae28b12d74dc7479f080086c4f872518b69535566",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-corrected.html"
+      }
+    ],
+    "evidence_sha256": "e2d6d06c2ad8234a826877cae28b12d74dc7479f080086c4f872518b69535566",
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-corrected.html",
+    "filed_at": 1798780165,
+    "hard_deadline": 1803964211,
+    "incident": "Laptop stolen from car overnight, replacement requested after theft, police report attached. Appeal note: corrected technician invoice accidental liquid spill motherboard",
+    "incident_sha256": "7593f7f1c94942cbe4eb63c69ef72f40add7072ac7c48183fb333a8ffaa48a86",
+    "judge_attempts": 0,
+    "next_attempt_at": 0,
+    "payout": 0,
+    "pinned_quote": "Corrected report: accidental liquid spill damaged motherboard",
+    "policy_id": "demo-v32",
+    "proven_percent": 0,
+    "rationale": "The incident describes a theft, which is explicitly excluded. The appeal note and evidence attempting to recharacterize it as a liquid spill are contradictory and cannot override the initial theft claim.",
+    "reservation_released": true,
+    "status": "DENIED"
+  }
 }
