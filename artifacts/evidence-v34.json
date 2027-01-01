@@ -1,0 +1,464 @@
+{
+  "txs": [
+    {
+      "label": "create_policy",
+      "tx": "0xad8039838c4397c97a6866a6a89aaf0db237d80dea5a190ef7e180f986164b82",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "file_claim_c1",
+      "tx": "0xc6998667aa4f10a84b937a276e3880ce76ca9a913ff512905d43f92ab2bcccd0",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "adjudicate_c1",
+      "tx": "0x7db36537426ca481a954ef74e1c50a829c281b55afae895761e0f01edbee7760",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "appeal_c1",
+      "tx": "0x417eae362c78390233dc388bcc3e21b273880f8aeb1224ff8c456f18ee4bf139",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "file_claim_c2",
+      "tx": "0x2643e2cfd0ed84c80a3eefdf187b018ca20bc065e3600694c19b91a1f5de1856",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "adjudicate_c2",
+      "tx": "0x6de1cfd8cbcc76e437f28af95dad69ef4421ccdff0c63f6591efe8b0e20136b3",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "appeal_c2",
+      "tx": "0x34d04c310abf23953da14fe0134e7895f507625af6a9b998f9d5e0756847dc9d",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "file_claim_c3",
+      "tx": "0x718df448cb2fdd6cf12ad67ac5ace2648dffa9a2ae96c074f881624ec41f11ee",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "adjudicate_c3",
+      "tx": "0x8adef5ad7e2e1c09e7e8fa721c636dd61c99b5f19c6b952ade0e596a6185e3ba",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "appeal_c3",
+      "tx": "0xc86ab2fb0805379e3c7bfa80f8aa4bf59f7df6f60ad3d4ca66323d73bf2c6aa9",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "file_claim_c4",
+      "tx": "0x0fd7f5f643d8ebe04d23bdc9e8bd431c751763822a626e674e8ad60b44cfde8a",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "adjudicate_c4",
+      "tx": "0xfdc5f274167996696656d8ecc468468a3fa4520641833d19d455ffff3184f8ae",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "appeal_c4",
+      "tx": "0x7bb5a5b7f4a2f49444c27fbe5b99fcbbe880ad1e2bbd3fe94c049edfa081dee9",
+      "exec": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "withdraw_sup",
+      "tx": "0x56d2f8e7caf45a52cbb2d3732433b6ee4135d87118c5ba9783a8b6e25d3bc577",
+      "exec": "FINISHED_WITH_RETURN"
+    }
+  ],
+  "protocol": "sureclaim-v3.4",
+  "chain": "studionet",
+  "chain_id": 61999,
+  "wallet": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0",
+  "tests": "156 passed",
+  "regression_pre_fix": "21 failed, 6 passed (test_v34_regressions.py on v3.3 code)",
+  "source_sha256": "1b66dc0412b7fe8b7f18dd7b410fb80a3addb73843271ba05f33dd23bf1f3ed8",
+  "source_bytes": 40914,
+  "contract": "0x1eB3D05A87C55E24Aa0a84C08BA5db6c47173715",
+  "deploy_tx": "0x16d3a5e5c089c1a8c1ced1cd5c6ce2766954f529ef1a081b020bd586ea5bbed9",
+  "explorer": "https://explorer-studio.genlayer.com/address/0x1eB3D05A87C55E24Aa0a84C08BA5db6c47173715",
+  "claim_c1_after_adjudicate": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 8000,
+    "appeal_note": "",
+    "appealed": false,
+    "asset_id": "laptop-sim-001",
+    "claim_id": "c1",
+    "claimant": "0xfc9ed9c21195177759ff17cf8b89e16c8599401b",
+    "claimed_amount": 8000,
+    "coverage": true,
+    "denied_at": 1798785575,
+    "event_id": "evt-fall-001",
+    "evidence_history": [
+      {
+        "sha256": "026f3a6047961bfef44214e9ebf6679039849e202ccb1bc778b590301bfc2136",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-vague.html"
+      }
+    ],
+    "evidence_sha256": "026f3a6047961bfef44214e9ebf6679039849e202ccb1bc778b590301bfc2136",
+    "evidence_sufficient": false,
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-vague.html",
+    "filed_at": 1798785534,
+    "hard_deadline": 1803969575,
+    "incident": "Laptop fell from desk on Monday, screen cracked across the panel, repair shop invoice attached for review.",
+    "incident_sha256": "647bb4f969c9de89f6cca163356ae9b5eaac14cdabf9eaf56c9d722826fb1510",
+    "judge_attempts": 0,
+    "next_attempt_at": 0,
+    "original_incident": "Laptop fell from desk on Monday, screen cracked across the panel, repair shop invoice attached for review.",
+    "payout": 0,
+    "pinned_quote": "Repair note: laptop not working",
+    "policy_id": "demo-v34",
+    "proven_amount": 0,
+    "proven_percent": 0,
+    "rationale": "While accidental damage from a fall is a covered peril, the submitted note lacks event details, asset or serial identifiers, itemisation, and a technician signature, failing to prove the locked event, asset, or loss amount.",
+    "reservation_released": true,
+    "same_asset": false,
+    "same_event": false,
+    "serial_number": "SIM-001",
+    "status": "DENIED",
+    "unit": "CREDITS"
+  },
+  "claim_c1": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 0,
+    "appeal_note": "technician report for locked identity check",
+    "appealed": true,
+    "asset_id": "laptop-sim-001",
+    "claim_id": "c1",
+    "claimant": "0xfc9ed9c21195177759ff17cf8b89e16c8599401b",
+    "claimed_amount": 8000,
+    "coverage": true,
+    "denied_at": 1798785575,
+    "event_id": "evt-fall-001",
+    "evidence_history": [
+      {
+        "sha256": "026f3a6047961bfef44214e9ebf6679039849e202ccb1bc778b590301bfc2136",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-vague.html"
+      },
+      {
+        "sha256": "a26502edd4557322138396f0817cdee54a3070813467a2809644983cc6c80692",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-v34-appeal-correct.html"
+      }
+    ],
+    "evidence_sha256": "a26502edd4557322138396f0817cdee54a3070813467a2809644983cc6c80692",
+    "evidence_sufficient": true,
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-v34-appeal-correct.html",
+    "filed_at": 1798785534,
+    "hard_deadline": 1803969575,
+    "incident": "Laptop fell from desk on Monday, screen cracked across the panel, repair shop invoice attached for review.",
+    "incident_sha256": "647bb4f969c9de89f6cca163356ae9b5eaac14cdabf9eaf56c9d722826fb1510",
+    "judge_attempts": 0,
+    "next_attempt_at": 0,
+    "original_incident": "Laptop fell from desk on Monday, screen cracked across the panel, repair shop invoice attached for review.",
+    "payout": 7500,
+    "pinned_quote": "Appeal report v34 correct",
+    "policy_id": "demo-v34",
+    "proven_amount": 8000,
+    "proven_percent": 100,
+    "rationale": "The technician report confirms accidental screen damage from a fall, matching the locked event and asset, and provides a repair invoice of 8000 CREDITS, satisfying coverage and evidence requirements.",
+    "reservation_released": true,
+    "same_asset": true,
+    "same_event": true,
+    "serial_number": "SIM-001",
+    "status": "APPROVED",
+    "unit": "CREDITS"
+  },
+  "claim_c2_after_adjudicate": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 8000,
+    "appeal_note": "",
+    "appealed": false,
+    "asset_id": "laptop-sim-002",
+    "claim_id": "c2",
+    "claimant": "0xdcf1f20650535aadaa12b14e07dfbf1e62e7ba2c",
+    "claimed_amount": 8000,
+    "coverage": false,
+    "denied_at": 1798785719,
+    "event_id": "evt-theft-002",
+    "evidence_history": [
+      {
+        "sha256": "55e4325acd88b09e7d9424ad803bf6702c6c42883a3f0b34631d19944399c7b7",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-theft.html"
+      }
+    ],
+    "evidence_sha256": "55e4325acd88b09e7d9424ad803bf6702c6c42883a3f0b34631d19944399c7b7",
+    "evidence_sufficient": false,
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-theft.html",
+    "filed_at": 1798785678,
+    "hard_deadline": 1803969719,
+    "incident": "Laptop stolen from car overnight, replacement requested, police report attached for review by insurer.",
+    "incident_sha256": "de28bb25cad0953f3c22e286dfbd07d45f1d92100a843f44f3725d34b4d930e6",
+    "judge_attempts": 0,
+    "next_attempt_at": 0,
+    "original_incident": "Laptop stolen from car overnight, replacement requested, police report attached for review by insurer.",
+    "payout": 0,
+    "pinned_quote": "Theft report: laptop stolen from car",
+    "policy_id": "demo-v34",
+    "proven_amount": 0,
+    "proven_percent": 0,
+    "rationale": "Theft is explicitly excluded under the policy, so the incident is not covered. Additionally, no repair invoice is provided as required by the terms.",
+    "reservation_released": true,
+    "same_asset": true,
+    "same_event": true,
+    "serial_number": "SIM-002",
+    "status": "DENIED",
+    "unit": "CREDITS"
+  },
+  "claim_c2": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 0,
+    "appeal_note": "technician report for locked identity check",
+    "appealed": true,
+    "asset_id": "laptop-sim-002",
+    "claim_id": "c2",
+    "claimant": "0xdcf1f20650535aadaa12b14e07dfbf1e62e7ba2c",
+    "claimed_amount": 8000,
+    "coverage": false,
+    "denied_at": 1798785719,
+    "event_id": "evt-theft-002",
+    "evidence_history": [
+      {
+        "sha256": "55e4325acd88b09e7d9424ad803bf6702c6c42883a3f0b34631d19944399c7b7",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-theft.html"
+      },
+      {
+        "sha256": "e105d80c81718776181491b849897251c212e8a2aa6a848195c426c03c927da9",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-v34-appeal-wrong-event.html"
+      }
+    ],
+    "evidence_sha256": "e105d80c81718776181491b849897251c212e8a2aa6a848195c426c03c927da9",
+    "evidence_sufficient": false,
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-v34-appeal-wrong-event.html",
+    "filed_at": 1798785678,
+    "hard_deadline": 1803969719,
+    "incident": "Laptop stolen from car overnight, replacement requested, police report attached for review by insurer.",
+    "incident_sha256": "de28bb25cad0953f3c22e286dfbd07d45f1d92100a843f44f3725d34b4d930e6",
+    "judge_attempts": 0,
+    "next_attempt_at": 0,
+    "original_incident": "Laptop stolen from car overnight, replacement requested, police report attached for review by insurer.",
+    "payout": 0,
+    "pinned_quote": "Appeal report v34 wrong event",
+    "policy_id": "demo-v34",
+    "proven_amount": 0,
+    "proven_percent": 0,
+    "rationale": "The claim involves theft, which is excluded, and the evidence refers to a different event (evt-warehouse-999), so no coverage applies.",
+    "reservation_released": true,
+    "same_asset": true,
+    "same_event": false,
+    "serial_number": "SIM-002",
+    "status": "DENIED",
+    "unit": "CREDITS"
+  },
+  "claim_c3_after_adjudicate": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 8000,
+    "appeal_note": "",
+    "appealed": false,
+    "asset_id": "laptop-sim-003",
+    "claim_id": "c3",
+    "claimant": "0x6a026ecd7e1f33d7dbd359fb320e8fdda85d2590",
+    "claimed_amount": 8000,
+    "coverage": true,
+    "denied_at": 1798785871,
+    "event_id": "evt-fall-003",
+    "evidence_history": [
+      {
+        "sha256": "d9de45ad12922754986b9a6816183ecf213b83b6579961bed857f2e516205307",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-v34-initial-vague.html"
+      }
+    ],
+    "evidence_sha256": "d9de45ad12922754986b9a6816183ecf213b83b6579961bed857f2e516205307",
+    "evidence_sufficient": false,
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-v34-initial-vague.html",
+    "filed_at": 1798785831,
+    "hard_deadline": 1803969871,
+    "incident": "Laptop fell from desk on Tuesday, screen cracked, repair invoice attached for review by insurer today.",
+    "incident_sha256": "1e553cbe80f9ec4f62026c6b8afe33d6dc7319856f066a26a8762b577c172722",
+    "judge_attempts": 0,
+    "next_attempt_at": 0,
+    "original_incident": "Laptop fell from desk on Tuesday, screen cracked, repair invoice attached for review by insurer today.",
+    "payout": 0,
+    "pinned_quote": "Workshop note v34: device received",
+    "policy_id": "demo-v34",
+    "proven_amount": 0,
+    "proven_percent": 0,
+    "rationale": "An accidental screen breakage from a fall is within the terms and not excluded, but the simulated invoice lacks itemization, signature, cause, and asset identity. Therefore it does not prove this locked event, this locked asset, or any amount of loss.",
+    "reservation_released": true,
+    "same_asset": false,
+    "same_event": false,
+    "serial_number": "SIM-003",
+    "status": "DENIED",
+    "unit": "CREDITS"
+  },
+  "claim_c3": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 0,
+    "appeal_note": "technician report for locked identity check",
+    "appealed": true,
+    "asset_id": "laptop-sim-003",
+    "claim_id": "c3",
+    "claimant": "0x6a026ecd7e1f33d7dbd359fb320e8fdda85d2590",
+    "claimed_amount": 8000,
+    "coverage": true,
+    "denied_at": 1798785871,
+    "event_id": "evt-fall-003",
+    "evidence_history": [
+      {
+        "sha256": "d9de45ad12922754986b9a6816183ecf213b83b6579961bed857f2e516205307",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-v34-initial-vague.html"
+      },
+      {
+        "sha256": "e63d71b5936827c34dd22c6b23a17e03fe649df74ef024af101e856386fe11bf",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-v34-appeal-wrong-unit.html"
+      }
+    ],
+    "evidence_sha256": "e63d71b5936827c34dd22c6b23a17e03fe649df74ef024af101e856386fe11bf",
+    "evidence_sufficient": false,
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-v34-appeal-wrong-unit.html",
+    "filed_at": 1798785831,
+    "hard_deadline": 1803969871,
+    "incident": "Laptop fell from desk on Tuesday, screen cracked, repair invoice attached for review by insurer today.",
+    "incident_sha256": "1e553cbe80f9ec4f62026c6b8afe33d6dc7319856f066a26a8762b577c172722",
+    "judge_attempts": 0,
+    "next_attempt_at": 0,
+    "original_incident": "Laptop fell from desk on Tuesday, screen cracked, repair invoice attached for review by insurer today.",
+    "payout": 0,
+    "pinned_quote": "Appeal report v34 wrong unit",
+    "policy_id": "demo-v34",
+    "proven_amount": 0,
+    "proven_percent": 0,
+    "rationale": "The incident involves accidental screen damage for the matching event and asset, which is a covered peril. However, the evidence documents the repair cost in USD rather than the locked unit CREDITS, and because units cannot be converted, the claimed loss in CREDITS is unproven.",
+    "reservation_released": true,
+    "same_asset": true,
+    "same_event": true,
+    "serial_number": "SIM-003",
+    "status": "DENIED",
+    "unit": "CREDITS"
+  },
+  "claim_c4_after_adjudicate": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 8000,
+    "appeal_note": "",
+    "appealed": false,
+    "asset_id": "laptop-sim-004",
+    "claim_id": "c4",
+    "claimant": "0xfc9ed9c21195177759ff17cf8b89e16c8599401b",
+    "claimed_amount": 8000,
+    "coverage": true,
+    "denied_at": 1798786023,
+    "event_id": "evt-fall-004",
+    "evidence_history": [
+      {
+        "sha256": "f0353bb3d3cb8bf0bf7624648834971c5776388fc11f4d39d9529a73ac02a30b",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-v34-initial-vague2.html"
+      }
+    ],
+    "evidence_sha256": "f0353bb3d3cb8bf0bf7624648834971c5776388fc11f4d39d9529a73ac02a30b",
+    "evidence_sufficient": false,
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-v34-initial-vague2.html",
+    "filed_at": 1798785981,
+    "hard_deadline": 1803970023,
+    "incident": "Laptop fell from table on Wednesday, screen cracked, service report attached for review by insurer.",
+    "incident_sha256": "19b44c3d68ee460fcf86a397c6b7892b060b24fb2204918fa24c8c24e5b2f993",
+    "judge_attempts": 0,
+    "next_attempt_at": 0,
+    "original_incident": "Laptop fell from table on Wednesday, screen cracked, service report attached for review by insurer.",
+    "payout": 0,
+    "pinned_quote": "Service desk note v34: unit booked",
+    "policy_id": "demo-v34",
+    "proven_amount": 0,
+    "proven_percent": 0,
+    "rationale": "The incident description mentions a fall and screen crack, which is a covered peril, but the evidence does not prove the specific event or asset identity; the service note lacks itemization, cause, and technician signature, and does not confirm serial SIM-004.",
+    "reservation_released": true,
+    "same_asset": false,
+    "same_event": false,
+    "serial_number": "SIM-004",
+    "status": "DENIED",
+    "unit": "CREDITS"
+  },
+  "claim_c4": {
+    "appeal_attempts": 0,
+    "appeal_earmark": 0,
+    "appeal_note": "technician report for locked identity check",
+    "appealed": true,
+    "asset_id": "laptop-sim-004",
+    "claim_id": "c4",
+    "claimant": "0xfc9ed9c21195177759ff17cf8b89e16c8599401b",
+    "claimed_amount": 8000,
+    "coverage": true,
+    "denied_at": 1798786023,
+    "event_id": "evt-fall-004",
+    "evidence_history": [
+      {
+        "sha256": "f0353bb3d3cb8bf0bf7624648834971c5776388fc11f4d39d9529a73ac02a30b",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-v34-initial-vague2.html"
+      },
+      {
+        "sha256": "f6b692f60b2a3fa6776c21ed3965c270126b295246f9abab503b8a4bbb557766",
+        "url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-v34-appeal-wrong-asset.html"
+      }
+    ],
+    "evidence_sha256": "f6b692f60b2a3fa6776c21ed3965c270126b295246f9abab503b8a4bbb557766",
+    "evidence_sufficient": false,
+    "evidence_url": "https://raw.githubusercontent.com/bearbaba/SURECLAIM/main/docs/invoice-v34-appeal-wrong-asset.html",
+    "filed_at": 1798785981,
+    "hard_deadline": 1803970023,
+    "incident": "Laptop fell from table on Wednesday, screen cracked, service report attached for review by insurer.",
+    "incident_sha256": "19b44c3d68ee460fcf86a397c6b7892b060b24fb2204918fa24c8c24e5b2f993",
+    "judge_attempts": 0,
+    "next_attempt_at": 0,
+    "original_incident": "Laptop fell from table on Wednesday, screen cracked, service report attached for review by insurer.",
+    "payout": 0,
+    "pinned_quote": "Appeal report v34 wrong asset",
+    "policy_id": "demo-v34",
+    "proven_amount": 0,
+    "proven_percent": 0,
+    "rationale": "The evidence does not match the locked asset or serial number (SIM-999 vs SIM-004), so it cannot prove loss for the insured laptop.",
+    "reservation_released": true,
+    "same_asset": false,
+    "same_event": true,
+    "serial_number": "SIM-004",
+    "status": "DENIED",
+    "unit": "CREDITS"
+  },
+  "policy": {
+    "appeal_earmarked": 0,
+    "claim_ids": [
+      "c1",
+      "c2",
+      "c3",
+      "c4"
+    ],
+    "created_at": 1798785493,
+    "deductible": 500,
+    "ends_at": 1801377493,
+    "exclusions": "Excludes theft, intentional damage, cosmetic scratches.",
+    "owner": "0x5ca25dee4373049bc99767ea64644fc97a2b9cf0",
+    "per_claim_cap": 10000,
+    "policy_id": "demo-v34",
+    "pool": 42500,
+    "reserved": 0,
+    "terms": "Covers accidental damage to insured laptops including screen breakage, liquid spills and motherboard failure during normal use, with repair invoices as evidence.",
+    "terms_sha256": "580579eaca35b11968ac72010db7075a7a6ae2e3ea97c3632189e926a4c0fa32",
+    "title": "Laptop cover",
+    "unit": "CREDITS"
+  },
+  "stats": {
+    "claims_created": 4,
+    "conserved": true,
+    "policies_created": 1,
+    "protocol": "sureclaim-v3.4",
+    "residual_wei": 0,
+    "total_credits_wei": 0,
+    "total_deposited_wei": 50000,
+    "total_held_wei": 42500,
+    "total_withdrawn_wei": 7500
+  },
+  "residual_wei": 0,
+  "contract_balance_wei": "42500"
+}
