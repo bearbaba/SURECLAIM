@@ -1,6 +1,6 @@
 # SURECLAIM
 
-**Warranty / insurance claim adjudication as a GenLayer Intelligent Contract (v3.1).**
+**Warranty / insurance claim adjudication as a GenLayer Intelligent Contract (v3.2).**
 
 Claim decisions are natural-language judgements over evidence: is this peril covered, does an exclusion apply, how much of the loss is actually proven? SureClaim splits the work: consensus LLM judgement answers only covered-or-not and the proven percentage, while deterministic code applies deductible, per-claim cap, reservation, pool solvency and payout. The model never sets the payout amount; claimed amount, deductible and cap are in the prompt so proven share is judged against the real money at stake.
 
@@ -27,8 +27,8 @@ Pool 50,000, deductible 500, cap 10,000. Claim 8,000, evidence proves 75% → pr
 
 ## Repository
 
-- `contracts/SureClaim.py` — the Intelligent Contract (protocol `sureclaim-v3.1`).
-- `tests/test_sureclaim.py` + `tests/stub_genlayer.py` — 109 contract tests incl. adversarial consensus, reservation blocking and accounting.
-- `docs/` — demo evidence pages. `artifacts/evidence-v31.json` — Studionet deploy + demo evidence.
+- `contracts/SureClaim.py` — the Intelligent Contract (protocol `sureclaim-v3.2`).
+- `tests/test_sureclaim.py` + `tests/stub_genlayer.py` — 117 contract tests incl. adversarial consensus, reservation blocking and accounting.
+- `docs/` — demo evidence pages. `artifacts/evidence-v32.json` — Studionet deploy + demo evidence.
 
 Testnet-oriented reference implementation; no real funds required or used.

@@ -25,3 +25,9 @@
 3. **Original evidence reuse** — appeal overwrote evidence url/hash, freeing the original for reuse. Full evidence history is kept and every version stays single-use per policy.
 4. **UNDETERMINED locks pool forever** — live claims now have a hard deadline (policy end + 30 days, extended past appeal windows); after it anyone can expire the claim, releasing the reservation with no payout and no denial.
 Regression tests: `tests/test_v31_regressions.py` (failed before, pass after; 109 total).
+
+## P0 fixes in v3.2
+
+- Appeal retry after the claim hard deadline is blocked; expire releases the reservation.
+- Reservation/earmark released exactly once on settle, appeal, expire and remainder paths (`reservation_released` guard, reset on appeal re-reserve).
+- 8 regressions (117 tests). Simulated itemised invoices in docs/invoice-full.html and docs/invoice-appeal.html.

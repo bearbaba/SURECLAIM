@@ -42,7 +42,7 @@ import json
 import re
 from datetime import datetime, timezone
 
-PROTOCOL = "sureclaim-v3.1"
+PROTOCOL = "sureclaim-v3.2"
 MIN_POOL_WEI = 10000
 MAX_POOL_WEI = 100 * 10 ** 18
 MIN_DURATION_SECS = 86400
@@ -527,6 +527,9 @@ class SureClaim(gl.Contract):
         # covered; release the whole reservation either way.
         _require(payout <= c["claimed_amount"] <= p["reserved"],
                  "reservation underflow")
+        _require(not c.get("reservation_released"),
+                 "reservation already released")
+        c["reservation_released"] = True
         p["reserved"] -= c["claimed_amount"]
         p["pool"] -= payout
         c["proven_percent"] = pct
@@ -607,6 +610,7 @@ class SureClaim(gl.Contract):
             p["appeal_earmarked"] -= c["appeal_earmark"]
             c["appeal_earmark"] = 0
             p["reserved"] += c["claimed_amount"]
+            c["reservation_released"] = False
             c["evidence_history"] = c.get("evidence_history", []) + [
                 {"url": url, "sha256": evidence_hash}]
             c["hard_deadline"] = max(
@@ -623,6 +627,8 @@ class SureClaim(gl.Contract):
             self._save_policy(p)
         _require(c["status"] == "APPEAL_UNDETERMINED",
                  "only one appeal, only after conclusive denial")
+        _require(_now() <= c.get("hard_deadline", 0),
+                 "appeal hard deadline passed; expire it")
         _require(c["appeal_attempts"] < MAX_JUDGE_ATTEMPTS,
                  "appeal judge attempts exhausted")
         _require(_now() >= c.get("next_attempt_at", 0),
@@ -669,6 +675,9 @@ class SureClaim(gl.Contract):
                  "claim hard deadline not reached")
         _require(c["claimed_amount"] <= p["reserved"],
                  "reservation underflow")
+        _require(not c.get("reservation_released"),
+                 "reservation already released")
+        c["reservation_released"] = True
         p["reserved"] -= c["claimed_amount"]
         c["status"] = "EXPIRED"
         c["payout"] = 0
